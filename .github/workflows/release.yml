@@ -58,11 +58,14 @@ jobs:
           fallback: none
       - name: Dependency advisories
         run: cargo deny --locked check advisories
+      - uses: taiki-e/install-action@062d82859d20a0f57c83c675991076a8024f2d02 # v2.91.1
+        with:
+          tool: cargo-deb@3.8.0
+          fallback: none
       - name: Build Debian package
         env:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
-          cargo install cargo-deb --version 3.8.0 --locked
           mkdir -p dist
           cargo deb --locked -o "dist/shellhop_${VERSION}_amd64.deb"
       - name: Install and check the package
