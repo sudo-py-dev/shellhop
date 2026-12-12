@@ -4,6 +4,10 @@ on:
   pull_request:
   push:
     branches: [main]
+  # Advisories and yanks appear after code is merged, so check main every week too.
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -57,8 +61,8 @@ jobs:
         with:
           tool: cargo-deny
           fallback: none
-      - name: Dependency advisories
-        run: cargo deny --locked check advisories
+      - name: Supply chain (advisories, yanked crates, sources)
+        run: cargo deny --locked check advisories bans sources
       - name: No personal paths in tracked files
         run: |
           if git grep -nE '/home/[A-Za-z0-9_.-]+/|/Users/[A-Za-z0-9_.-]+/' -- . ':!*.lock'; then

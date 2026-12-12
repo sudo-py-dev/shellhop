@@ -56,8 +56,8 @@ jobs:
         with:
           tool: cargo-deny
           fallback: none
-      - name: Dependency advisories
-        run: cargo deny --locked check advisories
+      - name: Supply chain (advisories, yanked crates, sources)
+        run: cargo deny --locked check advisories bans sources
       - uses: taiki-e/install-action@062d82859d20a0f57c83c675991076a8024f2d02 # v2.91.1
         with:
           tool: cargo-deb@3.8.0
