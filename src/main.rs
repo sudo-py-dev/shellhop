@@ -346,7 +346,7 @@ fn wire_preferences(ui: &MainWindow, state: &Arc<AppState>) {
         ui.set_busy(true);
         ui.set_message(Message::None);
         let unlocking = ui.get_locked();
-        let password = SecretString::new(password.to_string());
+        let password = SecretString::from(password.to_string());
         let weak = ui.as_weak();
         let app = app.clone();
         std::thread::spawn(move || {

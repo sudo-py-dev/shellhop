@@ -17,7 +17,7 @@ fn profile() -> SshProfile {
 fn lock_survives_restart_and_preserves_profiles_when_disabled() -> Result<()> {
     let dir = tempfile::tempdir()?;
     let path = dir.path().to_path_buf();
-    let password = SecretString::new("test-only passphrase".into());
+    let password = SecretString::from("test-only passphrase");
     let state = AppState::new(Some(path.clone()))?;
     let saved = profile();
     let id = saved.id;
@@ -33,7 +33,7 @@ fn lock_survives_restart_and_preserves_profiles_when_disabled() -> Result<()> {
     let profiles_file = path.join("profiles.json");
     let encrypted = std::fs::read(&profiles_file)?;
     assert!(serde_json::from_slice::<Vec<SshProfile>>(&encrypted).is_err());
-    let wrong = SecretString::new("incorrect test passphrase".into());
+    let wrong = SecretString::from("incorrect test passphrase");
     assert!(restarted.unlock_profiles(&wrong).is_err());
     assert_eq!(std::fs::read(&profiles_file)?, encrypted);
     restarted.unlock_profiles(&password)?;
@@ -71,7 +71,7 @@ fn invalid_settings_cannot_downgrade_a_profile_write() -> Result<()> {
 fn wrong_password_never_reaches_a_concurrent_save() -> Result<()> {
     let dir = tempfile::tempdir()?;
     let path = dir.path().to_path_buf();
-    let password = SecretString::new("test-only passphrase".into());
+    let password = SecretString::from("test-only passphrase");
     let state = AppState::new(Some(path.clone()))?;
     state.add_profile(profile())?;
     state.enable_lock(&password)?;
@@ -91,7 +91,7 @@ fn wrong_password_never_reaches_a_concurrent_save() -> Result<()> {
             saved
         })
     };
-    let wrong = SecretString::new("incorrect test passphrase".into());
+    let wrong = SecretString::from("incorrect test passphrase");
     for _ in 0..4 {
         assert!(state.unlock_profiles(&wrong).is_err());
     }
@@ -101,5 +101,32 @@ fn wrong_password_never_reaches_a_concurrent_save() -> Result<()> {
     state.unlock_profiles(&password)?;
     assert!(state.get_profile_at(0).is_some());
     assert!(state.get_profile_at(1).is_none());
+    Ok(())
+}
+
+#[test]
+fn profiles_locked_by_release_1_0_still_unlock() -> Result<()> {
+    // Written by the app before the argon2 0.6, aes-gcm 0.11 and rand 0.10 upgrade.
+    // A change to the key derivation or file format would lock users out of their data.
+    let fixture =
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/locked-1.0");
+    let dir = tempfile::tempdir()?;
+    for name in [".salt", "settings.json", "profiles.json"] {
+        std::fs::copy(fixture.join(name), dir.path().join(name))?;
+    }
+    let state = AppState::new(Some(dir.path().to_path_buf()))?;
+    assert!(state.get_profile_at(0).is_none());
+    let wrong = SecretString::from("incorrect test passphrase");
+    assert!(state.unlock_profiles(&wrong).is_err());
+    state.unlock_profiles(&SecretString::from("fixture passphrase, not a secret"))?;
+    let profile = state.get_profile_at(0).expect("the fixture profile");
+    assert_eq!(
+        profile.id.to_string(),
+        "6f1c2b9e-1d2a-4b4e-9a0b-7b9d7b1d2c3e"
+    );
+    assert_eq!(
+        (profile.host.as_str(), profile.port),
+        ("fixture.example", 2222)
+    );
     Ok(())
 }

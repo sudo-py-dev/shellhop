@@ -4,18 +4,17 @@ use aes_gcm::{
     aead::{Aead, KeyInit},
 };
 use anyhow::Result;
-use argon2::{Argon2, password_hash::SaltString};
-use rand::RngCore;
-use rand::rngs::OsRng;
-use secrecy::{ExposeSecret, Secret, SecretString};
+use argon2::{Argon2, password_hash::phc::SaltString};
+use rand::TryRng;
+use rand::rngs::SysRng;
+use secrecy::{ExposeSecret, ExposeSecretMut, SecretBox, SecretString};
 use std::fs::{self, File, OpenOptions};
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 use std::sync::RwLock;
 use thiserror::Error;
-use zeroize::Zeroize;
 
-pub(crate) type ProfileKey = Secret<[u8; 32]>;
+pub(crate) type ProfileKey = SecretBox<[u8; 32]>;
 
 #[derive(Error, Debug)]
 pub enum StorageError {
@@ -37,7 +36,7 @@ pub enum StorageError {
 
 pub struct Storage {
     pub config_dir: PathBuf,
-    encryption_key: RwLock<Option<Secret<[u8; 32]>>>,
+    encryption_key: RwLock<Option<ProfileKey>>,
     _instance: File,
 }
 
@@ -120,8 +119,8 @@ impl Storage {
                 SaltString::from_b64(&salt).map_err(|e| StorageError::Security(e.to_string()))
             }
             Err(e) if e.kind() == io::ErrorKind::NotFound => {
-                let salt = SaltString::generate(&mut OsRng);
-                let file = Self::prepare_write(&salt_path, salt.as_str().as_bytes())?;
+                let salt = SaltString::generate();
+                let file = Self::prepare_write(&salt_path, salt.as_bytes())?;
                 match file.persist_noclobber(&salt_path) {
                     Ok(_) => Ok(salt),
                     Err(e) if e.error.kind() == io::ErrorKind::AlreadyExists => {
@@ -140,16 +139,15 @@ impl Storage {
     /// before taking any lock, then check the key and install it in one locked step.
     pub(crate) fn derive_key(&self, password: &SecretString) -> Result<ProfileKey, StorageError> {
         let salt = self.get_salt()?;
-        let mut key_bytes = [0u8; 32];
+        // Derived straight into zeroize-on-drop memory, so no copy of the key stays behind.
+        let mut key = ProfileKey::new(Box::new([0u8; 32]));
         Argon2::default()
             .hash_password_into(
                 password.expose_secret().as_bytes(),
-                salt.as_str().as_bytes(),
-                &mut key_bytes,
+                salt.as_bytes(),
+                key.expose_secret_mut(),
             )
             .map_err(|e| StorageError::Security(format!("KDF error: {}", e)))?;
-        let key = Secret::new(key_bytes);
-        key_bytes.zeroize();
         Ok(key)
     }
 
@@ -211,11 +209,13 @@ impl Storage {
                         .map_err(|e| StorageError::Encryption(e.to_string()))?
                 };
                 let mut nonce_bytes = [0u8; 12];
-                OsRng.fill_bytes(&mut nonce_bytes);
-                let nonce = Nonce::from_slice(&nonce_bytes);
+                SysRng
+                    .try_fill_bytes(&mut nonce_bytes)
+                    .map_err(|e| StorageError::Encryption(e.to_string()))?;
+                let nonce = Nonce::from(nonce_bytes);
 
                 let ciphertext = cipher
-                    .encrypt(nonce, json.as_bytes())
+                    .encrypt(&nonce, json.as_bytes())
                     .map_err(|e| StorageError::Encryption(e.to_string()))?;
 
                 let mut combined = nonce_bytes.to_vec();
@@ -261,14 +261,15 @@ impl Storage {
                 ));
             }
             let (nonce_bytes, ciphertext) = data.split_at(12);
-            let nonce = Nonce::from_slice(nonce_bytes);
+            let nonce = Nonce::try_from(nonce_bytes)
+                .map_err(|e| StorageError::Decryption(e.to_string()))?;
             let cipher = {
                 let k: &[u8; 32] = key.expose_secret();
                 Aes256Gcm::new_from_slice(k).map_err(|e| StorageError::Decryption(e.to_string()))?
             };
 
             let decrypted = cipher
-                .decrypt(nonce, ciphertext)
+                .decrypt(&nonce, ciphertext)
                 .map_err(|e| StorageError::Decryption(format!("Decryption failure: {}", e)))?;
 
             let profiles = serde_json::from_slice(&decrypted)?;
