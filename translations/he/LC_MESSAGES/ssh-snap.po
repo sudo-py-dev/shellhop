@@ -4,11 +4,11 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-msgctxt "ConnectionCard"
+msgctxt "ConnectionRow"
 msgid "Edit"
 msgstr "עריכה"
 
-msgctxt "ConnectionCard"
+msgctxt "ConnectionRow"
 msgid "Connect"
 msgstr "התחברות"
 
@@ -36,7 +36,7 @@ msgctxt "MainWindow"
 msgid "Edit connection"
 msgstr "עריכת חיבור"
 
-msgctxt "MainWindow"
+msgctxt "PageHeader"
 msgid "Back"
 msgstr "חזרה"
 
@@ -227,3 +227,27 @@ msgstr "אודות"
 msgctxt "SettingsPage"
 msgid "Source code"
 msgstr "קוד מקור"
+
+msgctxt "DialogPanel"
+msgid "Close"
+msgstr "סגירה"
+
+msgctxt "SearchField"
+msgid "Clear search"
+msgstr "ניקוי החיפוש"
+
+msgctxt "TitleBar"
+msgid "Close"
+msgstr "סגירה"
+
+msgctxt "TitleBar"
+msgid "Maximize"
+msgstr "הגדלה"
+
+msgctxt "TitleBar"
+msgid "Minimize"
+msgstr "מזעור"
+
+msgctxt "TitleBar"
+msgid "Restore window"
+msgstr "שחזור גודל החלון"

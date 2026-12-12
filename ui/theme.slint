@@ -1,17 +1,66 @@
+// Adapted from Fast Workflows. See icons/LICENSE for the MIT notice.
 import { Palette } from "std-widgets.slint";
 
+// Design tokens. Every color in the interface comes from here, so both themes stay
+// consistent: cool neutrals with one blue accent. Text colors keep at least 4.5:1 on every
+// background color in both themes, and white keeps 4.5:1 on each primary state.
 export global Theme {
-    in-out property <ColorScheme> scheme <=> Palette.color-scheme;
-    in property <bool> rtl;
+    // Set from Rust for right-to-left languages such as Hebrew and Arabic.
+    in-out property <bool> rtl;
+    // Follows the system by default. Setting it overrides light or dark for every widget.
+    in-out property <ColorScheme> color-scheme <=> Palette.color-scheme;
+    // The widget style resolves "unknown" to the system scheme; its background says which.
     property <color> native-background: Palette.background;
-    property <bool> dark: native-background.to-hsv().value < 0.5;
-    out property <color> background: dark ? #14171c : #f5f7fa;
+    out property <bool> dark: native-background.to-hsv().value < 0.5;
+
+    out property <color> bg: dark ? #14171c : #f5f7fa;
     out property <color> surface: dark ? #1c2027 : #ffffff;
-    out property <color> border: dark ? #2e343e : #e2e6ed;
+    // Quiet fills: segmented controls, inline editors, pressed buttons.
+    out property <color> subtle: dark ? #262b33 : #eef1f5;
+    out property <color> hover: dark ? #22272f : #f4f6f9;
+    out property <color> selected: dark ? #1f3150 : #e8effd;
+    // Soft accent behind row icons, so groups read as one family without competing with buttons.
+    out property <color> tint: dark ? #1e2a40 : #eaf0fd;
+    out property <color> line: dark ? #2e343e : #e2e6ed;
     out property <color> text: dark ? #e9edf3 : #111827;
+    out property <color> secondary: dark ? #c5ccd7 : #364152;
     out property <color> muted: dark ? #a0a9b8 : #556074;
     out property <color> accent: dark ? #93b4ff : #2457d6;
-    out property <color> tint: dark ? #1e2a40 : #eaf0fd;
-    out property <color> danger: dark ? #ff9e97 : #b42318;
     out property <color> primary: dark ? #4b69a4 : #456398;
+    out property <color> primary-hover: dark ? #425e96 : #3c5788;
+    out property <color> primary-pressed: dark ? #395486 : #334b76;
+    out property <color> danger: dark ? #ff9e97 : #b42318;
+    out property <color> danger-fill: dark ? #ae3a35 : danger;
+    out property <color> danger-tint: dark ? #3b2224 : #fdecea;
+    out property <color> success: dark ? #82dca2 : #17713b;
+    out property <color> success-tint: dark ? #1f3428 : #e6f4ea;
+    out property <color> warning: dark ? #f1c46b : #8a5a00;
+    out property <color> warning-tint: dark ? #3a3020 : #fdf3dc;
+
+    // Spacing in multiples of 4.
+    out property <length> space-1: 4px;
+    out property <length> space-2: 8px;
+    out property <length> space-3: 12px;
+    out property <length> space-4: 16px;
+    out property <length> space-5: 24px;
+    out property <length> space-6: 32px;
+
+    // One control height and one radius scale.
+    out property <length> control: 36px;
+    out property <length> radius-sm: 6px;
+    out property <length> radius-md: 8px;
+    out property <length> radius-lg: 12px;
+
+    out property <length> font-caption: 12px;
+    out property <length> font-body: 13px;
+    out property <length> font-title: 15px;
+    out property <length> font-heading: 20px;
+    out property <length> font-display: 24px;
+
+    // Motion: quick feedback for hover and press, a little longer for content that appears.
+    out property <duration> motion-fast: 120ms;
+    out property <duration> motion-medium: 200ms;
+
+    // Text alignment at the start of a line in the current reading direction.
+    out property <TextHorizontalAlignment> start: rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
 }

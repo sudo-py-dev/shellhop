@@ -4,11 +4,11 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-msgctxt "ConnectionCard"
+msgctxt "ConnectionRow"
 msgid "Edit"
 msgstr "تعديل"
 
-msgctxt "ConnectionCard"
+msgctxt "ConnectionRow"
 msgid "Connect"
 msgstr "اتصال"
 
@@ -36,7 +36,7 @@ msgctxt "MainWindow"
 msgid "Edit connection"
 msgstr "تعديل الاتصال"
 
-msgctxt "MainWindow"
+msgctxt "PageHeader"
 msgid "Back"
 msgstr "رجوع"
 
@@ -227,3 +227,27 @@ msgstr "حول"
 msgctxt "SettingsPage"
 msgid "Source code"
 msgstr "الشيفرة المصدرية"
+
+msgctxt "DialogPanel"
+msgid "Close"
+msgstr "إغلاق"
+
+msgctxt "SearchField"
+msgid "Clear search"
+msgstr "مسح البحث"
+
+msgctxt "TitleBar"
+msgid "Close"
+msgstr "إغلاق"
+
+msgctxt "TitleBar"
+msgid "Maximize"
+msgstr "تكبير"
+
+msgctxt "TitleBar"
+msgid "Minimize"
+msgstr "تصغير"
+
+msgctxt "TitleBar"
+msgid "Restore window"
+msgstr "استعادة حجم النافذة"

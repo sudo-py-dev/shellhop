@@ -1,0 +1,52 @@
+// Adapted from Fast Workflows. See icons/LICENSE for the MIT notice.
+import { IconAction, Icons } from "components.slint";
+import { Theme } from "theme.slint";
+
+export component TitleBar inherits Rectangle {
+    in property <bool> maximized;
+    callback minimize();
+    callback toggle-maximize();
+    callback close();
+
+    background: Theme.surface;
+
+    WindowMoveArea {
+        x: Theme.rtl ? controls.x + controls.width : 0px;
+        width: Theme.rtl ? root.width - self.x : controls.x;
+        TouchArea {
+            double-clicked => { root.toggle-maximize(); }
+        }
+    }
+
+    controls := Rectangle {
+        x: Theme.rtl ? Theme.space-2 : root.width - self.width - Theme.space-2;
+        width: 3 * Theme.control + 2 * Theme.space-1;
+        height: root.height;
+
+        IconAction {
+            x: Theme.rtl ? parent.width - self.width : 0px;
+            icon: @image-url("icons/window-minimize.svg");
+            label: @tr("Minimize");
+            clicked => { root.minimize(); }
+        }
+        IconAction {
+            icon: root.maximized ? @image-url("icons/window-restore.svg") : @image-url("icons/window-maximize.svg");
+            label: root.maximized ? @tr("Restore window") : @tr("Maximize");
+            clicked => { root.toggle-maximize(); }
+        }
+        IconAction {
+            x: Theme.rtl ? 0px : parent.width - self.width;
+            icon: Icons.close;
+            label: @tr("Close");
+            danger: true;
+            clicked => { root.close(); }
+        }
+    }
+
+    Rectangle {
+        y: parent.height - self.height;
+        width: parent.width;
+        height: 1px;
+        background: Theme.line;
+    }
+}

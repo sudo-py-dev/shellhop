@@ -18,6 +18,11 @@ fn main() -> Result<()> {
 
     let state = Arc::new(AppState::new(None)?);
     let ui = MainWindow::new()?;
+    ui.on_close_window(|| {
+        if let Err(error) = slint::quit_event_loop() {
+            log::warn!("Could not close window: {error}");
+        }
+    });
     ui.set_version(env!("CARGO_PKG_VERSION").into());
     let language = preferred_language();
     slint::select_bundled_translation(language)?;
@@ -365,7 +370,7 @@ fn refresh_preferences(ui: &MainWindow, app: &AppState) {
         "dark" => (ColorScheme::Dark, 2),
         _ => (ColorScheme::Unknown, 0),
     };
-    ui.global::<Theme>().set_scheme(scheme);
+    ui.global::<Theme>().set_color_scheme(scheme);
     ui.set_theme_index(index);
     ui.set_cards(settings.layout_mode == "cards");
     ui.set_lock_enabled(settings.lock_enabled);

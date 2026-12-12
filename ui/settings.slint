@@ -1,80 +1,8 @@
-import { Button, ComboBox, ScrollView, Switch } from "std-widgets.slint";
+import { ComboBox, ScrollView } from "std-widgets.slint";
+import { Action, GroupTitle, ListCard, RowDivider, Segmented, SettingRow, Toggle } from "components.slint";
 import { Theme } from "theme.slint";
 
 export enum SettingsLink { profiles, source }
-
-component SectionTitle inherits Text {
-    color: Theme.text;
-    font-size: 16px;
-    font-weight: 650;
-    horizontal-alignment: Theme.rtl ? right : left;
-}
-
-component Card inherits Rectangle {
-    background: Theme.surface;
-    border-color: Theme.border;
-    border-width: 1px;
-    border-radius: 12px;
-    VerticalLayout { @children }
-}
-
-component Divider inherits Rectangle {
-    background: Theme.border;
-    height: 1px;
-}
-
-component SettingRow inherits Rectangle {
-    in property <image> icon;
-    in property <bool> brand;
-    in property <string> title;
-    in property <string> detail;
-    min-height: 76px;
-
-    Rectangle {
-        x: Theme.rtl ? parent.width - 52px : 16px;
-        y: (parent.height - self.height) / 2;
-        width: 36px;
-        height: 36px;
-        border-radius: 8px;
-        background: root.brand ? transparent : Theme.tint;
-        Image {
-            width: root.brand ? 32px : 20px;
-            height: self.width;
-            source: root.icon;
-            colorize: root.brand ? transparent : Theme.accent;
-        }
-    }
-
-    VerticalLayout {
-        x: Theme.rtl ? controls.width + 26px : 64px;
-        width: parent.width - controls.width - 90px;
-        alignment: center;
-        spacing: 4px;
-        Text {
-            text: root.title;
-            color: Theme.text;
-            font-weight: 600;
-            horizontal-alignment: Theme.rtl ? right : left;
-            wrap: word-wrap;
-        }
-        if root.detail != "": Text {
-            text: root.detail;
-            color: Theme.muted;
-            font-size: 12px;
-            horizontal-alignment: Theme.rtl ? right : left;
-            wrap: word-wrap;
-        }
-    }
-
-    controls := HorizontalLayout {
-        x: Theme.rtl ? 16px : parent.width - self.width - 16px;
-        y: (parent.height - self.height) / 2;
-        width: self.preferred-width;
-        height: 36px;
-        alignment: center;
-        @children
-    }
-}
 
 export component SettingsPage inherits ScrollView {
     in property <int> theme-index;
@@ -85,81 +13,86 @@ export component SettingsPage inherits ScrollView {
     callback change-layout(bool);
     callback change-lock();
     callback open-link(SettingsLink);
-    changed lock-enabled => { lock-switch.checked = root.lock-enabled; }
 
     content-width: self.visible-width;
     content-height: sections.preferred-height;
     sections := VerticalLayout {
-        width: min(parent.width, 720px);
+        width: parent.width - Theme.space-3;
         height: self.preferred-height;
-        x: (parent.width - self.width) / 2;
+        x: Theme.rtl ? Theme.space-3 : 0px;
         y: 0px;
         padding-bottom: 12px;
         spacing: 8px;
 
-        SectionTitle { text: @tr("Appearance"); }
-        Card {
+        GroupTitle { text: @tr("Appearance"); }
+        ListCard {
             SettingRow {
                 icon: root.theme-index == 1 ? @image-url("icons/sun.svg")
                     : root.theme-index == 2 ? @image-url("icons/moon.svg")
                     : @image-url("icons/system.svg");
                 title: @tr("Color scheme");
-                detail: @tr("Choose how SSH Snap looks.");
-                ComboBox {
+                description: @tr("Choose how SSH Snap looks.");
+                if root.visible-width >= 580px: Segmented {
+                    options: [
+                        { label: @tr("Light"), icon: @image-url("icons/sun.svg") },
+                        { label: @tr("Dark"), icon: @image-url("icons/moon.svg") },
+                        { label: @tr("System"), icon: @image-url("icons/system.svg") },
+                    ];
+                    current: root.theme-index == 0 ? 2 : root.theme-index - 1;
+                    chosen(index) => { root.change-theme(index == 2 ? 0 : index + 1); }
+                }
+                if root.visible-width < 580px: ComboBox {
                     accessible-label: @tr("Color scheme");
                     model: [@tr("System"), @tr("Light"), @tr("Dark")];
                     current-index: root.theme-index;
                     selected => { root.change-theme(self.current-index); }
                 }
             }
-            Divider { }
+            RowDivider { }
             SettingRow {
                 icon: root.cards ? @image-url("icons/apps.svg") : @image-url("icons/layers.svg");
                 title: @tr("Connection layout");
-                ComboBox {
-                    accessible-label: @tr("Connection layout");
-                    model: [@tr("List"), @tr("Grid")];
-                    current-index: root.cards ? 1 : 0;
-                    selected => { root.change-layout(self.current-index == 1); }
+                Segmented {
+                    options: [
+                        { label: @tr("List"), icon: @image-url("icons/layers.svg") },
+                        { label: @tr("Grid"), icon: @image-url("icons/apps.svg") },
+                    ];
+                    current: root.cards ? 1 : 0;
+                    chosen(index) => { root.change-layout(index == 1); }
                 }
             }
         }
 
         Rectangle { height: 4px; }
-        SectionTitle { text: @tr("Security"); }
-        Card {
+        GroupTitle { text: @tr("Security"); }
+        ListCard {
             SettingRow {
                 icon: @image-url("icons/lock.svg");
                 title: @tr("App Lock");
-                detail: @tr("Encrypt saved connections with your Linux password.");
-                lock-switch := Switch {
-                    accessible-label: @tr("App Lock");
+                description: @tr("Encrypt saved connections with your Linux password.");
+                Toggle {
+                    label: @tr("App Lock");
                     checked: root.lock-enabled;
-                    toggled => {
-                        self.checked = root.lock-enabled;
-                        root.change-lock();
-                    }
+                    toggled => { root.change-lock(); }
                 }
             }
         }
 
         Rectangle { height: 4px; }
-        SectionTitle { text: @tr("Connections"); }
-        Card {
+        GroupTitle { text: @tr("Connections"); }
+        ListCard {
             SettingRow {
                 icon: @image-url("icons/launch.svg");
                 title: @tr("System terminal");
-                detail: @tr("SSH sessions open in your default terminal.");
+                description: @tr("SSH sessions open in your default terminal.");
             }
-            Divider { }
+            RowDivider { }
             SettingRow {
                 icon: @image-url("icons/database.svg");
                 title: @tr("Profile data");
-                detail: @tr("Saved connections and preferences.");
-                Button {
+                description: @tr("Saved connections and preferences.");
+                Action {
                     icon: @image-url("icons/folder.svg");
-                    icon-size: 16px;
-                    colorize-icon: true;
                     text: @tr("Open folder");
                     clicked => { root.open-link(SettingsLink.profiles); }
                 }
@@ -167,17 +100,15 @@ export component SettingsPage inherits ScrollView {
         }
 
         Rectangle { height: 4px; }
-        SectionTitle { text: @tr("About"); }
-        Card {
+        GroupTitle { text: @tr("About"); }
+        ListCard {
             SettingRow {
                 icon: @image-url("../assets/icons/ssh-snap-128.png");
-                brand: true;
+                full-color-icon: true;
                 title: "SSH Snap";
-                detail: root.version;
-                Button {
+                description: root.version;
+                Action {
                     icon: @image-url("icons/github.svg");
-                    icon-size: 16px;
-                    colorize-icon: true;
                     text: @tr("Source code");
                     clicked => { root.open-link(SettingsLink.source); }
                 }
