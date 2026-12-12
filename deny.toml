@@ -1,0 +1,18 @@
+# Supply chain policy for `cargo deny check advisories bans sources`.
+# CI runs it on every pull request, on main and once a week.
+
+[advisories]
+# Fail on yanked crate versions instead of only warning.
+yanked = "deny"
+
+[bans]
+# Every dependency needs a real version requirement.
+wildcards = "deny"
+# Slint pulls in several versions of some crates. That is not a supply chain risk,
+# so it is not reported.
+multiple-versions = "allow"
+
+[sources]
+# Only crates.io. A new registry or git dependency fails until it is reviewed here.
+unknown-registry = "deny"
+unknown-git = "deny"
