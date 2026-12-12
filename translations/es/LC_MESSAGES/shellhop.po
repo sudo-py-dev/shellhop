@@ -1,0 +1,381 @@
+msgid ""
+msgstr ""
+"Language: es\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgctxt "SearchField"
+msgid "Clear search"
+msgstr "Borrar búsqueda"
+
+msgctxt "PageHeader"
+msgid "Back"
+msgstr "Atrás"
+
+msgctxt "ConnectionRow"
+msgid "Connect"
+msgstr "Conectar"
+
+msgctxt "ConnectionRow"
+msgid "Edit"
+msgstr "Editar"
+
+msgctxt "DialogPanel"
+msgid "Close"
+msgstr "Cerrar"
+
+msgctxt "MainWindow"
+msgid "System"
+msgstr "Sistema"
+
+msgctxt "MainWindow"
+msgid "Could not read or save connection data."
+msgstr "No se pudieron leer ni guardar los datos de conexión."
+
+msgctxt "MainWindow"
+msgid "Enter a connection name."
+msgstr "Introduce un nombre para la conexión."
+
+msgctxt "MainWindow"
+msgid "Enter a hostname or IP address."
+msgstr "Introduce un nombre de host o una dirección IP."
+
+msgctxt "MainWindow"
+msgid "Enter a valid SSH username."
+msgstr "Introduce un nombre de usuario SSH válido."
+
+msgctxt "MainWindow"
+msgid "Enter a port from 1 to 65535."
+msgstr "Introduce un puerto entre 1 y 65535."
+
+msgctxt "MainWindow"
+msgid "Enter a valid SSH key path."
+msgstr "Introduce una ruta de clave SSH válida."
+
+msgctxt "MainWindow"
+msgid "The login password was not accepted."
+msgstr "No se aceptó la contraseña de inicio de sesión."
+
+msgctxt "MainWindow"
+msgid "Could not start a system terminal."
+msgstr "No se pudo abrir un terminal del sistema."
+
+msgctxt "MainWindow"
+msgid "Could not open the selected item."
+msgstr "No se pudo abrir el elemento seleccionado."
+
+msgctxt "MainWindow"
+msgid "The terminal or SSH exited with an error."
+msgstr "El terminal o SSH terminó con un error."
+
+msgctxt "MainWindow"
+msgid "Connections"
+msgstr "Conexiones"
+
+msgctxt "MainWindow"
+msgid "New connection"
+msgstr "Nueva conexión"
+
+msgctxt "MainWindow"
+msgid "Settings"
+msgstr "Ajustes"
+
+msgctxt "MainWindow"
+msgid "Add a connection to get started."
+msgstr "Añade una conexión para empezar."
+
+msgctxt "MainWindow"
+msgid "Search connections"
+msgstr "Buscar conexiones"
+
+msgctxt "MainWindow"
+msgid "List view"
+msgstr "Vista de lista"
+
+msgctxt "MainWindow"
+msgid "Grid view"
+msgstr "Vista de cuadrícula"
+
+msgctxt "MainWindow"
+msgid "No matching connections."
+msgstr "No hay conexiones que coincidan."
+
+msgctxt "MainWindow"
+msgid "Shellhop {0} is available"
+msgstr "Shellhop {0} está disponible"
+
+msgctxt "MainWindow"
+msgid "Software update"
+msgstr "Actualización de software"
+
+msgctxt "MainWindow"
+msgid "App Lock"
+msgstr "Bloqueo de la app"
+
+msgctxt "MainWindow"
+msgid "Delete connection?"
+msgstr "¿Eliminar la conexión?"
+
+msgctxt "MainWindow"
+msgid "Edit connection"
+msgstr "Editar conexión"
+
+msgctxt "MainWindow"
+msgid "Name"
+msgstr "Nombre"
+
+msgctxt "MainWindow"
+msgid "Host"
+msgstr "Host"
+
+msgctxt "MainWindow"
+msgid "Username"
+msgstr "Usuario"
+
+msgctxt "MainWindow"
+msgid "Port"
+msgstr "Puerto"
+
+msgctxt "MainWindow"
+msgid "SSH key path (optional)"
+msgstr "Ruta de la clave SSH (opcional)"
+
+msgctxt "MainWindow"
+msgid "Browse"
+msgstr "Examinar"
+
+msgctxt "MainWindow"
+msgid "Select SSH key"
+msgstr "Seleccionar clave SSH"
+
+msgctxt "MainWindow"
+msgid "Delete"
+msgstr "Eliminar"
+
+msgctxt "MainWindow"
+msgid "Save"
+msgstr "Guardar"
+
+msgctxt "MainWindow"
+msgid "Linux login password"
+msgstr "Contraseña de inicio de sesión de Linux"
+
+msgctxt "MainWindow"
+msgid "Checking password…"
+msgstr "Comprobando la contraseña…"
+
+msgctxt "MainWindow"
+msgid "Unlock"
+msgstr "Desbloquear"
+
+msgctxt "MainWindow"
+msgid "Enable App Lock"
+msgstr "Activar el bloqueo de la app"
+
+msgctxt "MainWindow"
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgctxt "MainWindow"
+msgid "Delete connection"
+msgstr "Eliminar conexión"
+
+msgctxt "SettingsPage"
+msgid "General"
+msgstr "General"
+
+msgctxt "SettingsPage"
+msgid "Language"
+msgstr "Idioma"
+
+msgctxt "SettingsPage"
+msgid "Color scheme"
+msgstr "Esquema de color"
+
+msgctxt "SettingsPage"
+msgid "Choose how Shellhop looks."
+msgstr "Elige el aspecto de Shellhop."
+
+msgctxt "SettingsPage"
+msgid "Light"
+msgstr "Claro"
+
+msgctxt "SettingsPage"
+msgid "Dark"
+msgstr "Oscuro"
+
+msgctxt "SettingsPage"
+msgid "System"
+msgstr "Sistema"
+
+msgctxt "SettingsPage"
+msgid "Connection layout"
+msgstr "Diseño de conexiones"
+
+msgctxt "SettingsPage"
+msgid "List"
+msgstr "Lista"
+
+msgctxt "SettingsPage"
+msgid "Grid"
+msgstr "Cuadrícula"
+
+msgctxt "SettingsPage"
+msgid "Security"
+msgstr "Seguridad"
+
+msgctxt "SettingsPage"
+msgid "App Lock"
+msgstr "Bloqueo de la app"
+
+msgctxt "SettingsPage"
+msgid "Encrypt saved connections with your Linux password."
+msgstr "Cifra las conexiones guardadas con tu contraseña de Linux."
+
+msgctxt "SettingsPage"
+msgid "Connections"
+msgstr "Conexiones"
+
+msgctxt "SettingsPage"
+msgid "System terminal"
+msgstr "Terminal del sistema"
+
+msgctxt "SettingsPage"
+msgid "SSH sessions open in your default terminal."
+msgstr "Las sesiones SSH se abren en tu terminal predeterminado."
+
+msgctxt "SettingsPage"
+msgid "Profile data"
+msgstr "Datos de perfiles"
+
+msgctxt "SettingsPage"
+msgid "Saved connections and preferences."
+msgstr "Conexiones y preferencias guardadas."
+
+msgctxt "SettingsPage"
+msgid "Open folder"
+msgstr "Abrir carpeta"
+
+msgctxt "SettingsPage"
+msgid "Updates"
+msgstr "Actualizaciones"
+
+msgctxt "SettingsPage"
+msgid "Software update"
+msgstr "Actualización de software"
+
+msgctxt "SettingsPage"
+msgid "Updates are signed and checked before the installer opens."
+msgstr "Las actualizaciones están firmadas y se verifican antes de abrir el instalador."
+
+msgctxt "SettingsPage"
+msgid "View update"
+msgstr "Ver actualización"
+
+msgctxt "SettingsPage"
+msgid "Check now"
+msgstr "Buscar ahora"
+
+msgctxt "SettingsPage"
+msgid "Automatic updates"
+msgstr "Actualizaciones automáticas"
+
+msgctxt "SettingsPage"
+msgid "Check for updates and download them for you to install."
+msgstr "Busca actualizaciones y las descarga para que las instales."
+
+msgctxt "SettingsPage"
+msgid "About"
+msgstr "Acerca de"
+
+msgctxt "SettingsPage"
+msgid "Source code"
+msgstr "Código fuente"
+
+msgctxt "TitleBar"
+msgid "Minimize"
+msgstr "Minimizar"
+
+msgctxt "TitleBar"
+msgid "Restore window"
+msgstr "Restaurar ventana"
+
+msgctxt "TitleBar"
+msgid "Maximize"
+msgstr "Maximizar"
+
+msgctxt "TitleBar"
+msgid "Close"
+msgstr "Cerrar"
+
+msgctxt "UpdatePanel"
+msgid "Could not reach the update server."
+msgstr "No se pudo contactar con el servidor de actualizaciones."
+
+msgctxt "UpdatePanel"
+msgid "The release does not contain a supported installer."
+msgstr "La versión no incluye un instalador compatible."
+
+msgctxt "UpdatePanel"
+msgid "The update could not be verified."
+msgstr "No se pudo verificar la actualización."
+
+msgctxt "UpdatePanel"
+msgid "Could not save or read the update on this computer."
+msgstr "No se pudo guardar ni leer la actualización en este equipo."
+
+msgctxt "UpdatePanel"
+msgid "Could not open the installer."
+msgstr "No se pudo abrir el instalador."
+
+msgctxt "UpdatePanel"
+msgid "Checking for updates…"
+msgstr "Buscando actualizaciones…"
+
+msgctxt "UpdatePanel"
+msgid "Download the update to verify it before opening the installer."
+msgstr "Descarga la actualización para verificarla antes de abrir el instalador."
+
+msgctxt "UpdatePanel"
+msgid "Downloading and verifying the update…"
+msgstr "Descargando y verificando la actualización…"
+
+msgctxt "UpdatePanel"
+msgid "The download is verified. Open the installer when you are ready."
+msgstr "La descarga está verificada. Abre el instalador cuando quieras."
+
+msgctxt "UpdatePanel"
+msgid "Opening the verified installer…"
+msgstr "Abriendo el instalador verificado…"
+
+msgctxt "UpdatePanel"
+msgid "Complete the installation, then reopen Shellhop."
+msgstr "Completa la instalación y vuelve a abrir Shellhop."
+
+msgctxt "UpdatePanel"
+msgid "You are up to date."
+msgstr "Tienes la versión más reciente."
+
+msgctxt "UpdatePanel"
+msgid "You can try again when you are ready."
+msgstr "Puedes volver a intentarlo cuando quieras."
+
+msgctxt "UpdatePanel"
+msgid "Later"
+msgstr "Más tarde"
+
+msgctxt "UpdatePanel"
+msgid "Close"
+msgstr "Cerrar"
+
+msgctxt "UpdatePanel"
+msgid "Download update"
+msgstr "Descargar actualización"
+
+msgctxt "UpdatePanel"
+msgid "Open installer"
+msgstr "Abrir instalador"
+
+msgctxt "UpdatePanel"
+msgid "Retry"
+msgstr "Reintentar"

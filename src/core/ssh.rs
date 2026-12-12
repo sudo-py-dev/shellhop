@@ -1,24 +1,26 @@
-use vte4 as vte;
-use vte::prelude::*;
-use thiserror::Error;
 use crate::models::SshProfile;
+use std::io;
+use std::process::{Child, Command};
+use thiserror::Error;
 
 #[derive(Error, Debug)]
 pub enum SshError {
-    #[error("Invalid hostname: {0}")]
-    InvalidHostname(String),
-    #[error("Invalid username: {0}")]
-    InvalidUsername(String),
-    #[error("Failed to build arguments")]
-    ArgumentError,
+    #[error("Enter a hostname or IP address")]
+    InvalidHostname,
+    #[error("Enter a valid SSH username")]
+    InvalidUsername,
+    #[error("Enter a port from 1 to 65535")]
+    InvalidPort,
+    #[error("Choose a valid UTF-8 identity file path")]
+    InvalidIdentity,
 }
 
-pub struct SshSession {
-    pub profile: SshProfile,
+pub struct SshSession<'a> {
+    profile: &'a SshProfile,
 }
 
-impl SshSession {
-    pub fn new(profile: SshProfile) -> Self {
+impl<'a> SshSession<'a> {
+    pub fn new(profile: &'a SshProfile) -> Self {
         Self { profile }
     }
 
@@ -26,9 +28,11 @@ impl SshSession {
         if host.is_empty() || host.starts_with('-') || host.len() > 255 {
             return false;
         }
-        // RFC 1123 allowed characters: letters, digits, hyphen, dot. 
-        // We also allow ':' for IPv6 addresses.
-        host.chars().all(|c| c.is_alphanumeric() || c == '.' || c == '-' || c == ':')
+        if host.contains(':') {
+            return host.parse::<std::net::Ipv6Addr>().is_ok();
+        }
+        host.bytes()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, b'.' | b'-' | b'_'))
     }
 
     pub fn is_valid_username(user: &str) -> bool {
@@ -36,15 +40,19 @@ impl SshSession {
             return false;
         }
         // POSIX username standards: lowercase, digits, underscore, dot, hyphen.
-        user.chars().all(|c| c.is_lowercase() || c.is_uppercase() || c.is_numeric() || c == '.' || c == '-' || c == '_')
+        user.bytes()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, b'.' | b'-' | b'_'))
     }
 
     pub fn get_arguments(&self) -> Result<Vec<String>, SshError> {
         if !Self::is_valid_hostname(&self.profile.host) {
-            return Err(SshError::InvalidHostname(self.profile.host.clone()));
+            return Err(SshError::InvalidHostname);
         }
         if !Self::is_valid_username(&self.profile.username) {
-            return Err(SshError::InvalidUsername(self.profile.username.clone()));
+            return Err(SshError::InvalidUsername);
+        }
+        if self.profile.port == 0 {
+            return Err(SshError::InvalidPort);
         }
 
         let mut args = vec![
@@ -55,43 +63,72 @@ impl SshSession {
 
         if let Some(ref id_file) = self.profile.identity_file {
             args.push("-i".to_string());
-            // SAFETY: In this app, identity_file usually comes from a file picker, 
-            // but we'll convert it to a string lossily. 
-            args.push(id_file.to_string_lossy().to_string());
+            let path = id_file
+                .to_str()
+                .filter(|path| !path.is_empty() && !path.contains('\0'))
+                .ok_or(SshError::InvalidIdentity)?;
+            args.push(path.to_owned());
         }
 
-        let host_spec = format!("{}@{}", self.profile.username, self.profile.host);
-        args.push(host_spec);
+        args.extend([
+            "-l".into(),
+            self.profile.username.clone(),
+            "--".into(),
+            self.profile.host.clone(),
+        ]);
 
         Ok(args)
     }
 }
 
-pub fn spawn_ssh_in_terminal(terminal: &vte::Terminal, profile: &SshProfile) {
-    let session = SshSession::new(profile.clone());
-    let args = match session.get_arguments() {
-        Ok(a) => a,
-        Err(e) => {
-            log::error!("Security error: {}", e);
-            return;
+pub fn spawn_ssh_in_terminal(args: &[String]) -> io::Result<Child> {
+    match Command::new("xdg-terminal-exec")
+        .arg("--")
+        .args(args)
+        .spawn()
+    {
+        Err(error) if error.kind() == io::ErrorKind::NotFound => {
+            Command::new("x-terminal-emulator")
+                .arg("-e")
+                .args(args)
+                .spawn()
         }
-    };
-    
-    let argv_refs: Vec<&str> = args.iter().map(|s| s.as_str()).collect();
+        result => result,
+    }
+}
 
-    terminal.spawn_async(
-        vte::PtyFlags::DEFAULT,
-        None::<&str>,
-        &argv_refs,
-        &[],
-        glib::SpawnFlags::SEARCH_PATH,
-        || {},
-        -1,
-        None::<&gio::Cancellable>,
-        move |result| {
-            if let Err(e) = result {
-                log::error!("Failed to spawn SSH process: {}", e);
-            }
-        }
-    );
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn builds_separate_openssh_arguments() {
+        let mut profile = SshProfile {
+            id: uuid::Uuid::nil(),
+            name: "Test server".into(),
+            host: "2001:db8::1".into(),
+            port: 2222,
+            username: "dev".into(),
+            identity_file: Some("/test/key with spaces".into()),
+        };
+        assert_eq!(
+            SshSession::new(&profile).get_arguments().unwrap(),
+            [
+                "ssh",
+                "-p",
+                "2222",
+                "-i",
+                "/test/key with spaces",
+                "-l",
+                "dev",
+                "--",
+                "2001:db8::1"
+            ]
+        );
+        profile.host = "-bad".into();
+        assert!(matches!(
+            SshSession::new(&profile).get_arguments(),
+            Err(SshError::InvalidHostname)
+        ));
+    }
 }

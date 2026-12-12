@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=Shellhop
+Comment=Securely manage your SSH connections
+Exec=shellhop
+Icon=shellhop
+Terminal=false
+Type=Application
+Categories=Network;RemoteAccess;
+Keywords=ssh;terminal;connect;
+StartupNotify=true

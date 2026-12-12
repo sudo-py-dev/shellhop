@@ -1,76 +1,43 @@
-<p align="center">
-  <img src="assets/app_icon.png" width="128" height="128" alt="ssh-snap Logo">
-</p>
+# Shellhop
 
-# 🚀 ssh-snap
+Save, search, and open SSH connections on Linux. Shellhop uses Rust and Slint for the desktop interface and opens each connection in the system terminal.
 
-**A modern, clean SSH manager built for the GNOME desktop.**  
-Built with 🦀 **Rust**, **GTK4**, and **Libadwaita**, `ssh-snap` is fast, safe, and easy to use.
+- Search by connection name, host, or username. Switch between list and grid views.
+- Save a port and optional SSH key path with each profile. OpenSSH handles host verification, SSH agents, passwords, and key passphrases.
+- Use the system color scheme or choose light or dark.
+- Choose the interface language in **Settings > General > Language**: English, Hebrew, Arabic, Russian, Spanish, French, or German. **System** follows your desktop locale. Hebrew and Arabic use a right-to-left layout.
 
----
+## Updates
 
-## ✨ Key Features
+When Shellhop is installed from the Debian package, **Settings > Updates** can check GitHub for a newer release. Turn on **Automatic updates** to check shortly after start and once a day, and download new releases in the background. Shellhop verifies the package's Minisign signature, its signed version and file name, and its SHA-256 checksum before it opens the package in your software installer. You confirm the installation there. AppImage, Flatpak, and Snap builds don't offer updates.
 
-### 🎨 Native Feel
-*   **Modern Design**: Looks and feels like a native part of GNOME.
-*   **Simple Layouts**: Easily switch between a **Dashboard** 📊 and a **Sidebar** 🗂️.
-*   **Dark Mode**: Automatically matches your system colors.
+Releases are built and signed by the `Release` workflow when a `v*.*.*` tag is pushed. It needs the `SHELLHOP_SIGNING_KEY` Actions secret, and `packaging/release-key.pub` must hold the matching public key. Keep an offline backup of the signing key.
 
-### 🔐 Safe and Sound
-*   **Strong Encryption**: Your data is securely locked with **AES-256-GCM** 🛡️.
-*   **Trusted Security**: Uses **Argon2id** to make sure your keys are extra safe.
-*   **Keychain Ready**: Saves your passwords safely in your system's built-in key storage 🔑.
-*   **Identity Check**: Works with standard Linux tools to verify who you are.
+## Build and run
 
-### ⚡ Built-in Terminal
-*   **Fast Connection**: A smooth, snappy terminal right inside the app ⌨️.
-*   **Stay Organized**: Keep all your server sessions open and easy to find in one place.
-
----
-
-## 📦 Installation
-
-### 📥 Debian / Ubuntu (Recommended)
-You can now install the pre-compiled `.deb` package directly:
+Use Rust 1.95 or newer, Linux-PAM (`libpam0g` on Debian-based systems), the OpenSSH client, and a desktop terminal. Shellhop tries `xdg-terminal-exec` first and falls back to `x-terminal-emulator` when it is unavailable.
 
 ```bash
-sudo dpkg -i target/debian/ssh-snap_1.0.0-1_amd64.deb
-sudo apt-get install -f  # Install missing dependencies
+cargo build --locked --release
+./target/release/shellhop
 ```
 
-### 🛠️ Building from Source
-Ensure you have the required development headers: `libgtk-4-dev`, `libadwaita-1-dev`, `libvte-2.91-gtk4-dev`, `libpam0g-dev`.
+Select **New connection**, enter the server details, and select **Save**. Use **Connect** to open a session. Set terminal fonts and colors in your terminal emulator.
+
+## App Lock
+
+App Lock encrypts connection profiles with AES-256-GCM. It derives the encryption key from your Linux login password using Argon2id. Disable App Lock before changing your login password, then enable it again with the new password.
+
+Shellhop was called SSH Snap. On first start it moves saved profiles and settings from the old `ssh-snap` configuration folder to `shellhop`, once SSH Snap is closed. The Shellhop Debian package replaces the `ssh-snap` package. App Lock covers saved connection profiles. OpenSSH manages authentication separately.
+
+## Checks
 
 ```bash
-# Clone and Build
-git clone https://github.com/sudo-py-dev/ssh-snap.git
-cd ssh-snap
-cargo build --release
-
-# Run
-./target/release/ssh-snap
+cargo fmt --all --check
+cargo test --locked
+cargo clippy --locked --all-targets -- -D warnings
 ```
 
----
+## License
 
-## 🚀 Quick Start
-1.  **Add a Server**: Click the **+** (Plus) button in the header bar.
-2.  **Authenticate**: Enter your credentials. If "Secure Store" is enabled, your data is AES-encrypted at rest.
-3.  **Connect**: Double-click any profile to launch an integrated SSH session immediately.
-
----
-
-## 📂 Project Architecture
-*   `src/core/`: Security engine (Encryption, PAM, Keyring).
-*   `src/ui/`: GTK4/Adwaita components and window management.
-*   `src/models/`: Robust data structures and persistence logic.
-
----
-
-## 📜 License
-Licensed under the **MIT License**. See [LICENSE](LICENSE) for details.
-
----
-<p align="center">
-  Made with ❤️ for the Linux Community.
-</p>
+Shellhop source is licensed under [Apache License 2.0](LICENSE). Slint is a separately licensed dependency. Review [Slint's licensing options](https://slint.dev/legal/) before distributing a binary.

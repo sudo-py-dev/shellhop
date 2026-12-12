@@ -1,0 +1,9 @@
+{
+  "theme": "default",
+  "layout_mode": "sidebar",
+  "lock_enabled": true,
+  "terminal_bg_color": null,
+  "terminal_fg_color": null,
+  "language": "",
+  "auto_updates": false
+}

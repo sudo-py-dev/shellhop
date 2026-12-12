@@ -1,36 +1,40 @@
 [package]
-name = "ssh-snap"
+name = "shellhop"
 version = "1.0.1"
 edition = "2024"
-description = "A modern, secure GNOME SSH connection manager with terminal integration"
+rust-version = "1.96"
+description = "A Linux SSH connection manager"
 
 [dependencies]
-gtk4 = { version = "0.11.0", features = ["v4_12"] }
-libadwaita = { version = "0.9.1", features = ["v1_5"] }
-vte4 = "0.10.0"
-keyring = "3.6.3"
-pam = "0.7.0"
-serde = { version = "1.0", features = ["derive"] }
-serde_json = "1.0"
-anyhow = "1.0"
-thiserror = "2.0.11"
-tokio = { version = "1", features = ["full"] }
+slint = { version = "=1.19.1", default-features = false, features = ["std", "backend-winit", "renderer-software", "accessibility", "compat-1-2", "raw-window-handle-06"] }
+rfd = "0.18.0"
+libc = "0.2.191"
+zeroize = "1.9.2"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+anyhow = "1.0.105"
+thiserror = "2.0.21"
 directories = "6.0.0"
-glib = "0.22.3"
-gio = "0.22.2"
-pango = "0.22.0"
-argon2 = "0.5.3"
-aes-gcm = "0.10.3"
-rand = "0.8.5"
-secrecy = { version = "0.8.0", features = ["serde"] }
-zeroize = "1.8.1"
-hex = "0.4.3"
-uuid = { version = "1.23.0", features = ["v4", "serde"] }
+argon2 = "0.6.0"
+aes-gcm = "0.11.1"
+rand = "0.10.5"
+secrecy = "0.10.3"
+uuid = { version = "1.29.3", features = ["v4", "serde"] }
 simple_logger = "5.2.0"
-log = "0.4.29"
+log = "0.4.35"
+minisign-verify = "=0.3.2"
+semver = "=1.0.28"
+sha2 = "=0.11.3"
+ureq = { version = "=3.6.0", default-features = false, features = ["rustls"] }
+url = "2.5.9"
+
+tempfile = "3.27.0"
+
+[build-dependencies]
+slint-build = "=1.19.1"
 
 [dev-dependencies]
-tempfile = "3.27.0"
+i-slint-backend-testing = "=1.19.1"
 
 [profile.release]
 opt-level = "z"
@@ -44,23 +48,29 @@ overflow-checks = true
 maintainer = "sudo-py-dev <admin@ssh-snap.io>"
 copyright = "2026, sudo-py-dev"
 license-file = ["LICENSE", "0"]
-depends = "$auto, libgtk-4-1, libadwaita-1-0, libvte-2.91-gtk4-0"
+depends = "$auto, openssh-client, xdg-terminal-exec | x-terminal-emulator"
 section = "net"
 priority = "optional"
+# Shellhop was called SSH Snap. Installing it replaces the old package.
+conflicts = "ssh-snap"
+replaces = "ssh-snap"
 assets = [
-    ["target/release/ssh-snap", "usr/bin/ssh-snap", "755"],
-    ["assets/ssh-snap.desktop", "usr/share/applications/ssh-snap.desktop", "644"],
-    ["assets/icons/ssh-snap-512.png", "usr/share/icons/hicolor/512x512/apps/ssh-snap.png", "644"],
-    ["assets/icons/ssh-snap-256.png", "usr/share/icons/hicolor/256x256/apps/ssh-snap.png", "644"],
-    ["assets/icons/ssh-snap-128.png", "usr/share/icons/hicolor/128x128/apps/ssh-snap.png", "644"],
-    ["assets/icons/ssh-snap-64.png", "usr/share/icons/hicolor/64x64/apps/ssh-snap.png", "644"],
-    ["assets/icons/ssh-snap-48.png", "usr/share/icons/hicolor/48x48/apps/ssh-snap.png", "644"],
-    ["assets/icons/ssh-snap-32.png", "usr/share/icons/hicolor/32x32/apps/ssh-snap.png", "644"],
-    ["assets/icons/ssh-snap-16.png", "usr/share/icons/hicolor/16x16/apps/ssh-snap.png", "644"],
+    ["ui/icons/LICENSE", "usr/share/doc/shellhop/icon-license", "644"],
+    ["target/release/shellhop", "usr/bin/shellhop", "755"],
+    ["assets/shellhop.desktop", "usr/share/applications/shellhop.desktop", "644"],
+    ["assets/icons/shellhop.svg", "usr/share/icons/hicolor/scalable/apps/shellhop.svg", "644"],
+    ["assets/icons/shellhop-512.png", "usr/share/icons/hicolor/512x512/apps/shellhop.png", "644"],
+    ["assets/icons/shellhop-256.png", "usr/share/icons/hicolor/256x256/apps/shellhop.png", "644"],
+    ["assets/icons/shellhop-128.png", "usr/share/icons/hicolor/128x128/apps/shellhop.png", "644"],
+    ["assets/icons/shellhop-64.png", "usr/share/icons/hicolor/64x64/apps/shellhop.png", "644"],
+    ["assets/icons/shellhop-48.png", "usr/share/icons/hicolor/48x48/apps/shellhop.png", "644"],
+    ["assets/icons/shellhop-32.png", "usr/share/icons/hicolor/32x32/apps/shellhop.png", "644"],
+    ["assets/icons/shellhop-16.png", "usr/share/icons/hicolor/16x16/apps/shellhop.png", "644"],
 ]
 
 [package.metadata.appimage]
 assets = [
-    "assets/icons/ssh-snap-512.png",
-    "assets/ssh-snap.desktop",
+    "ui/icons/LICENSE",
+    "assets/icons/shellhop-512.png",
+    "assets/shellhop.desktop",
 ]

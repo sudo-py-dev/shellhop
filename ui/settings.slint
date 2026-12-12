@@ -1,0 +1,167 @@
+import { ComboBox, ScrollView } from "std-widgets.slint";
+import { Action, GroupTitle, Icons, ListCard, RowDivider, Segmented, SettingRow, Toggle } from "components.slint";
+import { Theme } from "theme.slint";
+
+export enum SettingsLink { profiles, source }
+
+// Menus share one width, so the settings column lines up.
+component Menu inherits ComboBox {
+    width: 200px;
+}
+
+export component SettingsPage inherits ScrollView {
+    in property <int> theme-index;
+    in property <bool> cards;
+    in property <bool> lock-enabled;
+    in property <string> version;
+    in property <[string]> language-names;
+    in property <int> language-index;
+    in property <bool> update-supported;
+    in property <bool> update-offer;
+    in property <bool> auto-updates;
+    callback change-theme(int);
+    callback change-layout(bool);
+    callback change-lock();
+    callback change-language(int);
+    callback check-update();
+    callback change-auto-updates(bool);
+    callback open-link(SettingsLink);
+
+    content-width: self.visible-width;
+    content-height: sections.preferred-height;
+    sections := VerticalLayout {
+        // The scroll bar stays on the right in both reading directions, so the gap does too.
+        width: parent.width - Theme.space-3;
+        height: self.preferred-height;
+        x: 0px;
+        y: 0px;
+        padding-bottom: Theme.space-3;
+        spacing: Theme.space-2;
+
+        GroupTitle { text: @tr("General"); }
+        ListCard {
+            SettingRow {
+                icon: Icons.language;
+                title: @tr("Language");
+                Menu {
+                    accessible-label: @tr("Language");
+                    model: root.language-names;
+                    current-index: root.language-index;
+                    selected => { root.change-language(self.current-index); }
+                }
+            }
+            RowDivider { }
+            SettingRow {
+                icon: root.theme-index == 1 ? Icons.sun : root.theme-index == 2 ? Icons.moon : Icons.system;
+                title: @tr("Color scheme");
+                description: @tr("Choose how Shellhop looks.");
+                if root.visible-width >= 580px: Segmented {
+                    options: [
+                        { label: @tr("Light"), icon: Icons.sun },
+                        { label: @tr("Dark"), icon: Icons.moon },
+                        { label: @tr("System"), icon: Icons.system },
+                    ];
+                    current: root.theme-index == 0 ? 2 : root.theme-index - 1;
+                    chosen(index) => { root.change-theme(index == 2 ? 0 : index + 1); }
+                }
+                if root.visible-width < 580px: Menu {
+                    accessible-label: @tr("Color scheme");
+                    model: [@tr("System"), @tr("Light"), @tr("Dark")];
+                    current-index: root.theme-index;
+                    selected => { root.change-theme(self.current-index); }
+                }
+            }
+            RowDivider { }
+            SettingRow {
+                icon: root.cards ? Icons.grid : Icons.layers;
+                title: @tr("Connection layout");
+                Segmented {
+                    options: [
+                        { label: @tr("List"), icon: Icons.layers },
+                        { label: @tr("Grid"), icon: Icons.grid },
+                    ];
+                    current: root.cards ? 1 : 0;
+                    chosen(index) => { root.change-layout(index == 1); }
+                }
+            }
+        }
+
+        Rectangle { height: Theme.space-2; }
+        GroupTitle { text: @tr("Security"); }
+        ListCard {
+            SettingRow {
+                icon: Icons.lock;
+                title: @tr("App Lock");
+                description: @tr("Encrypt saved connections with your Linux password.");
+                Toggle {
+                    label: @tr("App Lock");
+                    checked: root.lock-enabled;
+                    toggled => { root.change-lock(); }
+                }
+            }
+        }
+
+        Rectangle { height: Theme.space-2; }
+        GroupTitle { text: @tr("Connections"); }
+        ListCard {
+            SettingRow {
+                icon: Icons.connect;
+                title: @tr("System terminal");
+                description: @tr("SSH sessions open in your default terminal.");
+            }
+            RowDivider { }
+            SettingRow {
+                icon: Icons.database;
+                title: @tr("Profile data");
+                description: @tr("Saved connections and preferences.");
+                Action {
+                    icon: Icons.folder;
+                    text: @tr("Open folder");
+                    clicked => { root.open-link(SettingsLink.profiles); }
+                }
+            }
+        }
+
+        if root.update-supported: Rectangle { height: Theme.space-2; }
+        if root.update-supported: GroupTitle { text: @tr("Updates"); }
+        if root.update-supported: ListCard {
+            SettingRow {
+                icon: Icons.refresh;
+                title: @tr("Software update");
+                description: @tr("Updates are signed and checked before the installer opens.");
+                Action {
+                    icon: Icons.refresh;
+                    text: root.update-offer ? @tr("View update") : @tr("Check now");
+                    clicked => { root.check-update(); }
+                }
+            }
+            RowDivider { }
+            SettingRow {
+                icon: Icons.system;
+                title: @tr("Automatic updates");
+                description: @tr("Check for updates and download them for you to install.");
+                Toggle {
+                    label: @tr("Automatic updates");
+                    checked: root.auto-updates;
+                    toggled(on) => { root.change-auto-updates(on); }
+                }
+            }
+        }
+
+        Rectangle { height: Theme.space-2; }
+        GroupTitle { text: @tr("About"); }
+        ListCard {
+            SettingRow {
+                icon: Icons.brand;
+                full-color-icon: true;
+                title: "Shellhop";
+                description: root.version;
+                Action {
+                    icon: Icons.github;
+                    text: @tr("Source code");
+                    clicked => { root.open-link(SettingsLink.source); }
+                }
+            }
+        }
+    }
+}
