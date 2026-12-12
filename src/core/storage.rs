@@ -239,14 +239,6 @@ impl Storage {
     }
 
     pub fn verify_system_password(&self, user: &str, password: &SecretString) -> bool {
-        use pam_client::{Context, Flag, conv_mock::Conversation};
-
-        let conversation = Conversation::with_credentials(user, password.expose_secret());
-        let Ok(mut auth) = Context::new("login", Some(user), conversation) else {
-            return false;
-        };
-        auth.authenticate(Flag::DISALLOW_NULL_AUTHTOK)
-            .and_then(|()| auth.acct_mgmt(Flag::NONE))
-            .is_ok()
+        super::pam::verify(user, password.expose_secret())
     }
 }

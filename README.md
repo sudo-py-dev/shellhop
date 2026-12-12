@@ -8,7 +8,7 @@ Save, search, and open SSH connections on Linux. SSH Snap uses Rust and Slint fo
 
 ## Build and run
 
-Use Rust 1.95 or newer, the PAM development library and libclang (`libpam0g-dev` and `libclang-dev` on Debian-based systems), the OpenSSH client, and a desktop terminal. SSH Snap tries `xdg-terminal-exec` first and falls back to `x-terminal-emulator` when it is unavailable.
+Use Rust 1.95 or newer, Linux-PAM (`libpam0g` on Debian-based systems), the OpenSSH client, and a desktop terminal. SSH Snap tries `xdg-terminal-exec` first and falls back to `x-terminal-emulator` when it is unavailable.
 
 ```bash
 cargo build --locked --release
