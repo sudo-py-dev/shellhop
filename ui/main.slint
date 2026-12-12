@@ -1,20 +1,7 @@
-import { Button, ComboBox, LineEdit, Palette, ScrollView } from "std-widgets.slint";
-
-export global Theme {
-    in-out property <ColorScheme> scheme <=> Palette.color-scheme;
-    in property <bool> rtl;
-    property <color> native-background: Palette.background;
-    property <bool> dark: native-background.to-hsv().value < 0.5;
-    out property <color> background: dark ? #14171c : #f5f7fa;
-    out property <color> surface: dark ? #1c2027 : #ffffff;
-    out property <color> border: dark ? #2e343e : #e2e6ed;
-    out property <color> text: dark ? #e9edf3 : #111827;
-    out property <color> muted: dark ? #a0a9b8 : #556074;
-    out property <color> accent: dark ? #93b4ff : #2457d6;
-    out property <color> tint: dark ? #1e2a40 : #eaf0fd;
-    out property <color> danger: dark ? #ff9e97 : #b42318;
-    out property <color> primary: dark ? #4b69a4 : #456398;
-}
+import { Button, LineEdit, ScrollView } from "std-widgets.slint";
+import { Theme } from "theme.slint";
+import { SettingsPage, SettingsLink } from "settings.slint";
+export { Theme, SettingsLink }
 
 export struct Connection {
     id: string,
@@ -34,7 +21,7 @@ export struct ProfileForm {
 export enum Page { connections, editor, settings, authenticate, confirm-delete }
 export enum Message {
     none, storage, name, host, username, port, identity, password, terminal,
-    terminal-failed,
+    terminal-failed, open-link,
 }
 
 component Heading inherits Text {
@@ -61,8 +48,21 @@ component Field inherits VerticalLayout {
     }
 }
 
+component FormPanel inherits Rectangle {
+    vertical-stretch: 1;
+    VerticalLayout {
+        width: min(parent.width, 584px);
+        height: self.preferred-height;
+        x: (parent.width - self.width) / 2;
+        y: 0px;
+        spacing: 12px;
+        @children
+    }
+}
+
 component PrimaryButton inherits Rectangle {
     in property <string> text;
+    in property <image> icon;
     in property <bool> enabled: true;
     callback clicked();
     accessible-role: button;
@@ -70,7 +70,7 @@ component PrimaryButton inherits Rectangle {
     accessible-enabled: root.enabled;
     accessible-action-default => { if root.enabled { root.clicked(); } }
     forward-focus: keyboard;
-    min-width: caption.preferred-width + 24px;
+    min-width: caption.preferred-width + 24px + (root.icon.width > 0 ? 22px : 0px);
     min-height: 36px;
     max-height: 36px;
     border-radius: 8px;
@@ -79,10 +79,20 @@ component PrimaryButton inherits Rectangle {
     background: !root.enabled ? Theme.border : pointer.pressed ? #334b76
         : pointer.has-hover ? #3c5788 : Theme.primary;
     caption := Text {
+        x: Theme.rtl ? 0px : root.icon.width > 0 ? 22px : 0px;
+        width: parent.width - (root.icon.width > 0 ? 22px : 0px);
         text: root.text;
         color: root.enabled ? white : Theme.muted;
         horizontal-alignment: center;
         vertical-alignment: center;
+    }
+    if root.icon.width > 0: Image {
+        x: Theme.rtl ? parent.width - 26px : 10px;
+        width: 16px;
+        height: 16px;
+        source: root.icon;
+        colorize: white;
+        accessible-role: none;
     }
     keyboard := FocusScope {
         enabled: root.enabled;
@@ -149,7 +159,13 @@ component ConnectionCard inherits Rectangle {
             x: Theme.rtl ? 0px : parent.width - self.width;
             width: self.preferred-width;
             spacing: 8px;
-            Button { text: @tr("Edit"); clicked => { root.edit(); } }
+            Button {
+                icon: @image-url("icons/edit.svg");
+                icon-size: 16px;
+                colorize-icon: true;
+                accessible-label: @tr("Edit");
+                clicked => { root.edit(); }
+            }
             PrimaryButton { text: @tr("Connect"); clicked => { root.connect(); } }
         }
     }
@@ -174,6 +190,7 @@ export component MainWindow inherits Window {
     in property <bool> busy;
     in property <bool> cards;
     in property <int> theme-index;
+    in property <string> version;
     in-out property <string> search: "";
     callback filter(string);
     callback open-editor(string);
@@ -184,6 +201,7 @@ export component MainWindow inherits Window {
     callback disable-lock();
     callback change-theme(int);
     callback change-layout(bool);
+    callback open-settings-link(SettingsLink);
 
     VerticalLayout {
         padding: 24px;
@@ -207,15 +225,22 @@ export component MainWindow inherits Window {
                 width: self.preferred-width;
                 spacing: 8px;
                 if root.page == Page.connections: Button {
-                    text: @tr("Settings");
+                    icon: @image-url("icons/settings.svg");
+                    icon-size: 18px;
+                    colorize-icon: true;
+                    accessible-label: @tr("Settings");
                     clicked => { root.message = Message.none; root.page = Page.settings; }
                 }
                 if root.page == Page.connections: PrimaryButton {
+                    icon: @image-url("icons/plus.svg");
                     text: @tr("New connection");
                     clicked => { root.open-editor(""); }
                 }
                 if root.page != Page.connections && !root.locked: Button {
-                    text: @tr("Back");
+                    icon: Theme.rtl ? @image-url("icons/arrow-right.svg") : @image-url("icons/arrow-left.svg");
+                    icon-size: 18px;
+                    colorize-icon: true;
+                    accessible-label: @tr("Back");
                     enabled: !root.busy;
                     clicked => {
                         root.message = Message.none;
@@ -230,9 +255,16 @@ export component MainWindow inherits Window {
             spacing: 12px;
             Rectangle {
                 height: 36px;
+                search-icon := Image {
+                    x: Theme.rtl ? parent.width - 28px : 0px;
+                    width: 16px;
+                    height: 16px;
+                    source: @image-url("icons/search.svg");
+                    colorize: Theme.muted;
+                }
                 LineEdit {
-                    x: Theme.rtl ? layout-button.width + 8px : 0px;
-                    width: parent.width - layout-button.width - 8px;
+                    x: Theme.rtl ? layout-button.width + 8px : 24px;
+                    width: parent.width - layout-button.width - 32px;
                     horizontal-alignment: Theme.rtl ? right : left;
                     text <=> root.search;
                     placeholder-text: @tr("Search connections");
@@ -243,7 +275,10 @@ export component MainWindow inherits Window {
                 layout-button := Button {
                     x: Theme.rtl ? 0px : parent.width - self.width;
                     width: self.preferred-width;
-                    text: root.cards ? @tr("List view") : @tr("Grid view");
+                    icon: root.cards ? @image-url("icons/layers.svg") : @image-url("icons/apps.svg");
+                    icon-size: 18px;
+                    colorize-icon: true;
+                    accessible-label: root.cards ? @tr("List view") : @tr("Grid view");
                     clicked => { root.change-layout(!root.cards); }
                 }
             }
@@ -300,30 +335,22 @@ export component MainWindow inherits Window {
             }
         }
 
-        if root.page == Page.settings: VerticalLayout {
-            max-width: 584px;
-            spacing: 12px;
-            Detail { text: @tr("Color scheme"); }
-            ComboBox {
-                model: [@tr("System"), @tr("Light"), @tr("Dark")];
-                current-index: root.theme-index;
-                selected => { root.change-theme(self.current-index); }
+        if root.page == Page.settings: SettingsPage {
+            theme-index: root.theme-index;
+            cards: root.cards;
+            lock-enabled: root.lock-enabled;
+            version: root.version;
+            change-theme(index) => { root.change-theme(index); }
+            change-layout(cards) => { root.change-layout(cards); }
+            change-lock => {
+                root.message = Message.none;
+                if root.lock-enabled { root.disable-lock(); }
+                else { root.page = Page.authenticate; }
             }
-            Detail { text: @tr("App Lock encrypts saved profiles with your Linux login password."); wrap: word-wrap; }
-            Button {
-                text: root.lock-enabled ? @tr("Disable App Lock") : @tr("Enable App Lock");
-                clicked => {
-                    root.message = Message.none;
-                    if root.lock-enabled { root.disable-lock(); }
-                    else { root.page = Page.authenticate; }
-                }
-            }
-            Rectangle { vertical-stretch: 1; }
+            open-link(link) => { root.open-settings-link(link); }
         }
 
-        if root.page == Page.authenticate: VerticalLayout {
-            max-width: 584px;
-            spacing: 12px;
+        if root.page == Page.authenticate: FormPanel {
             Detail { text: @tr("Linux login password"); }
             password := LineEdit {
                 input-type: InputType.password;
@@ -337,15 +364,11 @@ export component MainWindow inherits Window {
                 enabled: !root.busy;
                 clicked => { root.authenticate(password.text); password.text = ""; }
             }
-            Rectangle { vertical-stretch: 1; }
         }
 
-        if root.page == Page.confirm-delete: VerticalLayout {
-            max-width: 584px;
-            spacing: 12px;
+        if root.page == Page.confirm-delete: FormPanel {
             Detail { text: root.draft.name; }
             Button { text: @tr("Delete connection"); clicked => { root.delete-profile(root.draft.id); } }
-            Rectangle { vertical-stretch: 1; }
         }
 
         if root.message != Message.none: Text {
@@ -361,6 +384,7 @@ export component MainWindow inherits Window {
                 : root.message == Message.identity ? @tr("Enter a valid SSH key path.")
                 : root.message == Message.password ? @tr("The login password was not accepted.")
                 : root.message == Message.terminal ? @tr("Could not start a system terminal.")
+                : root.message == Message.open-link ? @tr("Could not open the selected item.")
                 : @tr("The terminal or SSH exited with an error.");
         }
     }

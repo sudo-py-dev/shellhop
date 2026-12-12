@@ -18,6 +18,7 @@ fn main() -> Result<()> {
 
     let state = Arc::new(AppState::new(None)?);
     let ui = MainWindow::new()?;
+    ui.set_version(env!("CARGO_PKG_VERSION").into());
     let language = preferred_language();
     slint::select_bundled_translation(language)?;
     ui.global::<Theme>().set_rtl(!language.is_empty());
@@ -160,6 +161,27 @@ fn wire_profiles(ui: &MainWindow, state: &Arc<AppState>) {
 }
 
 fn wire_preferences(ui: &MainWindow, state: &Arc<AppState>) {
+    let weak = ui.as_weak();
+    let profile_folder = state.storage.config_dir.clone();
+    ui.on_open_settings_link(move |link| {
+        let target = match link {
+            SettingsLink::Profiles => profile_folder.as_os_str(),
+            SettingsLink::Source => std::ffi::OsStr::new("https://github.com/sudo-py-dev/ssh-snap"),
+        };
+        let mut command = Command::new("xdg-open");
+        command.arg(target);
+        let weak = weak.clone();
+        std::thread::spawn(move || {
+            if !command.status().is_ok_and(|status| status.success()) {
+                let _ = weak.upgrade_in_event_loop(|ui| {
+                    if ui.get_page() == Page::Settings {
+                        ui.set_message(Message::OpenLink);
+                    }
+                });
+            }
+        });
+    });
+
     let weak = ui.as_weak();
     let app = state.clone();
     ui.on_change_theme(move |index| {

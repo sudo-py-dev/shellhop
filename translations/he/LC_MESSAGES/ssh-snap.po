@@ -89,30 +89,6 @@ msgid "Save"
 msgstr "שמירה"
 
 msgctxt "MainWindow"
-msgid "Color scheme"
-msgstr "ערכת צבעים"
-
-msgctxt "MainWindow"
-msgid "System"
-msgstr "הגדרת המערכת"
-
-msgctxt "MainWindow"
-msgid "Light"
-msgstr "בהיר"
-
-msgctxt "MainWindow"
-msgid "Dark"
-msgstr "כהה"
-
-msgctxt "MainWindow"
-msgid "App Lock encrypts saved profiles with your Linux login password."
-msgstr "נעילת האפליקציה מצפינה פרופילים שמורים באמצעות סיסמת הכניסה ל־Linux."
-
-msgctxt "MainWindow"
-msgid "Disable App Lock"
-msgstr "ביטול נעילת האפליקציה"
-
-msgctxt "MainWindow"
 msgid "Enable App Lock"
 msgstr "הפעלת נעילת האפליקציה"
 
@@ -165,5 +141,89 @@ msgid "Could not start a system terminal."
 msgstr "לא ניתן לפתוח את מסוף המערכת."
 
 msgctxt "MainWindow"
+msgid "Could not open the selected item."
+msgstr "לא ניתן לפתוח את הפריט שנבחר."
+
+msgctxt "MainWindow"
 msgid "The terminal or SSH exited with an error."
 msgstr "המסוף או SSH נסגרו עקב שגיאה."
+
+msgctxt "SettingsPage"
+msgid "Appearance"
+msgstr "מראה"
+
+msgctxt "SettingsPage"
+msgid "Color scheme"
+msgstr "ערכת צבעים"
+
+msgctxt "SettingsPage"
+msgid "Choose how SSH Snap looks."
+msgstr "בחרו את המראה של SSH Snap."
+
+msgctxt "SettingsPage"
+msgid "System"
+msgstr "הגדרת המערכת"
+
+msgctxt "SettingsPage"
+msgid "Light"
+msgstr "בהיר"
+
+msgctxt "SettingsPage"
+msgid "Dark"
+msgstr "כהה"
+
+msgctxt "SettingsPage"
+msgid "Connection layout"
+msgstr "פריסת חיבורים"
+
+msgctxt "SettingsPage"
+msgid "List"
+msgstr "רשימה"
+
+msgctxt "SettingsPage"
+msgid "Grid"
+msgstr "רשת"
+
+msgctxt "SettingsPage"
+msgid "Security"
+msgstr "אבטחה"
+
+msgctxt "SettingsPage"
+msgid "App Lock"
+msgstr "נעילת האפליקציה"
+
+msgctxt "SettingsPage"
+msgid "Encrypt saved connections with your Linux password."
+msgstr "הצפנת חיבורים שמורים באמצעות סיסמת הכניסה ל־Linux."
+
+msgctxt "SettingsPage"
+msgid "Connections"
+msgstr "חיבורים"
+
+msgctxt "SettingsPage"
+msgid "System terminal"
+msgstr "מסוף המערכת"
+
+msgctxt "SettingsPage"
+msgid "SSH sessions open in your default terminal."
+msgstr "חיבורי SSH נפתחים במסוף ברירת המחדל."
+
+msgctxt "SettingsPage"
+msgid "Profile data"
+msgstr "נתוני חיבורים"
+
+msgctxt "SettingsPage"
+msgid "Saved connections and preferences."
+msgstr "חיבורים שמורים והעדפות."
+
+msgctxt "SettingsPage"
+msgid "Open folder"
+msgstr "פתיחת תיקייה"
+
+msgctxt "SettingsPage"
+msgid "About"
+msgstr "אודות"
+
+msgctxt "SettingsPage"
+msgid "Source code"
+msgstr "קוד מקור"

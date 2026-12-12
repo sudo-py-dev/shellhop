@@ -43,6 +43,7 @@ depends = "$auto, openssh-client, xdg-terminal-exec | x-terminal-emulator"
 section = "net"
 priority = "optional"
 assets = [
+    ["ui/icons/LICENSE", "usr/share/doc/ssh-snap/icon-license", "644"],
     ["target/release/ssh-snap", "usr/bin/ssh-snap", "755"],
     ["assets/ssh-snap.desktop", "usr/share/applications/ssh-snap.desktop", "644"],
     ["assets/icons/ssh-snap-512.png", "usr/share/icons/hicolor/512x512/apps/ssh-snap.png", "644"],
@@ -56,6 +57,7 @@ assets = [
 
 [package.metadata.appimage]
 assets = [
+    "ui/icons/LICENSE",
     "assets/icons/ssh-snap-512.png",
     "assets/ssh-snap.desktop",
 ]

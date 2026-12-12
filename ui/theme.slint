@@ -1,0 +1,17 @@
+import { Palette } from "std-widgets.slint";
+
+export global Theme {
+    in-out property <ColorScheme> scheme <=> Palette.color-scheme;
+    in property <bool> rtl;
+    property <color> native-background: Palette.background;
+    property <bool> dark: native-background.to-hsv().value < 0.5;
+    out property <color> background: dark ? #14171c : #f5f7fa;
+    out property <color> surface: dark ? #1c2027 : #ffffff;
+    out property <color> border: dark ? #2e343e : #e2e6ed;
+    out property <color> text: dark ? #e9edf3 : #111827;
+    out property <color> muted: dark ? #a0a9b8 : #556074;
+    out property <color> accent: dark ? #93b4ff : #2457d6;
+    out property <color> tint: dark ? #1e2a40 : #eaf0fd;
+    out property <color> danger: dark ? #ff9e97 : #b42318;
+    out property <color> primary: dark ? #4b69a4 : #456398;
+}

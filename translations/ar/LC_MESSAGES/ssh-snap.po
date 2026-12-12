@@ -89,30 +89,6 @@ msgid "Save"
 msgstr "حفظ"
 
 msgctxt "MainWindow"
-msgid "Color scheme"
-msgstr "نظام الألوان"
-
-msgctxt "MainWindow"
-msgid "System"
-msgstr "النظام"
-
-msgctxt "MainWindow"
-msgid "Light"
-msgstr "فاتح"
-
-msgctxt "MainWindow"
-msgid "Dark"
-msgstr "داكن"
-
-msgctxt "MainWindow"
-msgid "App Lock encrypts saved profiles with your Linux login password."
-msgstr "يشفّر قفل التطبيق ملفات الاتصال المحفوظة باستخدام كلمة مرور تسجيل الدخول إلى لينكس."
-
-msgctxt "MainWindow"
-msgid "Disable App Lock"
-msgstr "تعطيل قفل التطبيق"
-
-msgctxt "MainWindow"
 msgid "Enable App Lock"
 msgstr "تفعيل قفل التطبيق"
 
@@ -165,5 +141,89 @@ msgid "Could not start a system terminal."
 msgstr "تعذّر تشغيل طرفية النظام."
 
 msgctxt "MainWindow"
+msgid "Could not open the selected item."
+msgstr "تعذّر فتح العنصر المحدد."
+
+msgctxt "MainWindow"
 msgid "The terminal or SSH exited with an error."
 msgstr "أُغلقت الطرفية أو جلسة SSH بسبب خطأ."
+
+msgctxt "SettingsPage"
+msgid "Appearance"
+msgstr "المظهر"
+
+msgctxt "SettingsPage"
+msgid "Color scheme"
+msgstr "نظام الألوان"
+
+msgctxt "SettingsPage"
+msgid "Choose how SSH Snap looks."
+msgstr "اختر مظهر SSH Snap."
+
+msgctxt "SettingsPage"
+msgid "System"
+msgstr "النظام"
+
+msgctxt "SettingsPage"
+msgid "Light"
+msgstr "فاتح"
+
+msgctxt "SettingsPage"
+msgid "Dark"
+msgstr "داكن"
+
+msgctxt "SettingsPage"
+msgid "Connection layout"
+msgstr "تخطيط الاتصالات"
+
+msgctxt "SettingsPage"
+msgid "List"
+msgstr "قائمة"
+
+msgctxt "SettingsPage"
+msgid "Grid"
+msgstr "شبكة"
+
+msgctxt "SettingsPage"
+msgid "Security"
+msgstr "الأمان"
+
+msgctxt "SettingsPage"
+msgid "App Lock"
+msgstr "قفل التطبيق"
+
+msgctxt "SettingsPage"
+msgid "Encrypt saved connections with your Linux password."
+msgstr "تشفير الاتصالات المحفوظة بكلمة مرور لينكس."
+
+msgctxt "SettingsPage"
+msgid "Connections"
+msgstr "الاتصالات"
+
+msgctxt "SettingsPage"
+msgid "System terminal"
+msgstr "طرفية النظام"
+
+msgctxt "SettingsPage"
+msgid "SSH sessions open in your default terminal."
+msgstr "تُفتح جلسات SSH في الطرفية الافتراضية."
+
+msgctxt "SettingsPage"
+msgid "Profile data"
+msgstr "بيانات ملفات الاتصال"
+
+msgctxt "SettingsPage"
+msgid "Saved connections and preferences."
+msgstr "الاتصالات المحفوظة والتفضيلات."
+
+msgctxt "SettingsPage"
+msgid "Open folder"
+msgstr "فتح المجلد"
+
+msgctxt "SettingsPage"
+msgid "About"
+msgstr "حول"
+
+msgctxt "SettingsPage"
+msgid "Source code"
+msgstr "الشيفرة المصدرية"
