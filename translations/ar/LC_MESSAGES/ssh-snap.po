@@ -1,0 +1,169 @@
+msgid ""
+msgstr ""
+"Language: ar\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgctxt "ConnectionCard"
+msgid "Edit"
+msgstr "تعديل"
+
+msgctxt "ConnectionCard"
+msgid "Connect"
+msgstr "اتصال"
+
+msgctxt "MainWindow"
+msgid "Connections"
+msgstr "الاتصالات"
+
+msgctxt "MainWindow"
+msgid "Settings"
+msgstr "الإعدادات"
+
+msgctxt "MainWindow"
+msgid "App Lock"
+msgstr "قفل التطبيق"
+
+msgctxt "MainWindow"
+msgid "Delete connection?"
+msgstr "هل تريد حذف الاتصال؟"
+
+msgctxt "MainWindow"
+msgid "New connection"
+msgstr "اتصال جديد"
+
+msgctxt "MainWindow"
+msgid "Edit connection"
+msgstr "تعديل الاتصال"
+
+msgctxt "MainWindow"
+msgid "Back"
+msgstr "رجوع"
+
+msgctxt "MainWindow"
+msgid "Search connections"
+msgstr "البحث في الاتصالات"
+
+msgctxt "MainWindow"
+msgid "List view"
+msgstr "عرض القائمة"
+
+msgctxt "MainWindow"
+msgid "Grid view"
+msgstr "عرض الشبكة"
+
+msgctxt "MainWindow"
+msgid "Add a connection to get started."
+msgstr "أضف اتصالًا للبدء."
+
+msgctxt "MainWindow"
+msgid "No matching connections."
+msgstr "لا توجد اتصالات مطابقة."
+
+msgctxt "MainWindow"
+msgid "Name"
+msgstr "الاسم"
+
+msgctxt "MainWindow"
+msgid "Host"
+msgstr "المضيف"
+
+msgctxt "MainWindow"
+msgid "Username"
+msgstr "اسم المستخدم"
+
+msgctxt "MainWindow"
+msgid "Port"
+msgstr "المنفذ"
+
+msgctxt "MainWindow"
+msgid "SSH key path (optional)"
+msgstr "مسار مفتاح SSH (اختياري)"
+
+msgctxt "MainWindow"
+msgid "Delete"
+msgstr "حذف"
+
+msgctxt "MainWindow"
+msgid "Save"
+msgstr "حفظ"
+
+msgctxt "MainWindow"
+msgid "Color scheme"
+msgstr "نظام الألوان"
+
+msgctxt "MainWindow"
+msgid "System"
+msgstr "النظام"
+
+msgctxt "MainWindow"
+msgid "Light"
+msgstr "فاتح"
+
+msgctxt "MainWindow"
+msgid "Dark"
+msgstr "داكن"
+
+msgctxt "MainWindow"
+msgid "App Lock encrypts saved profiles with your Linux login password."
+msgstr "يشفّر قفل التطبيق ملفات الاتصال المحفوظة باستخدام كلمة مرور تسجيل الدخول إلى لينكس."
+
+msgctxt "MainWindow"
+msgid "Disable App Lock"
+msgstr "تعطيل قفل التطبيق"
+
+msgctxt "MainWindow"
+msgid "Enable App Lock"
+msgstr "تفعيل قفل التطبيق"
+
+msgctxt "MainWindow"
+msgid "Linux login password"
+msgstr "كلمة مرور تسجيل الدخول إلى لينكس"
+
+msgctxt "MainWindow"
+msgid "Checking password…"
+msgstr "جارٍ التحقق من كلمة المرور…"
+
+msgctxt "MainWindow"
+msgid "Unlock"
+msgstr "فتح القفل"
+
+msgctxt "MainWindow"
+msgid "Delete connection"
+msgstr "حذف الاتصال"
+
+msgctxt "MainWindow"
+msgid "Could not read or save connection data."
+msgstr "تعذّرت قراءة بيانات الاتصال أو حفظها."
+
+msgctxt "MainWindow"
+msgid "Enter a connection name."
+msgstr "أدخل اسمًا للاتصال."
+
+msgctxt "MainWindow"
+msgid "Enter a hostname or IP address."
+msgstr "أدخل اسم مضيف أو عنوان IP."
+
+msgctxt "MainWindow"
+msgid "Enter a valid SSH username."
+msgstr "أدخل اسم مستخدم صالحًا لاتصال SSH."
+
+msgctxt "MainWindow"
+msgid "Enter a port from 1 to 65535."
+msgstr "أدخل منفذًا من 1 إلى 65535."
+
+msgctxt "MainWindow"
+msgid "Enter a valid SSH key path."
+msgstr "أدخل مسارًا صالحًا لمفتاح SSH."
+
+msgctxt "MainWindow"
+msgid "The login password was not accepted."
+msgstr "لم تُقبَل كلمة مرور تسجيل الدخول."
+
+msgctxt "MainWindow"
+msgid "Could not start a system terminal."
+msgstr "تعذّر تشغيل طرفية النظام."
+
+msgctxt "MainWindow"
+msgid "The terminal or SSH exited with an error."
+msgstr "أُغلقت الطرفية أو جلسة SSH بسبب خطأ."

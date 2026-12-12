@@ -5,6 +5,6 @@ Exec=ssh-snap
 Icon=ssh-snap
 Terminal=false
 Type=Application
-Categories=Network;RemoteAccess;GTK;
+Categories=Network;RemoteAccess;
 Keywords=ssh;terminal;connect;
 StartupNotify=true

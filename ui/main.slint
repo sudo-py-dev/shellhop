@@ -1,0 +1,367 @@
+import { Button, ComboBox, LineEdit, Palette, ScrollView } from "std-widgets.slint";
+
+export global Theme {
+    in-out property <ColorScheme> scheme <=> Palette.color-scheme;
+    in property <bool> rtl;
+    property <color> native-background: Palette.background;
+    property <bool> dark: native-background.to-hsv().value < 0.5;
+    out property <color> background: dark ? #14171c : #f5f7fa;
+    out property <color> surface: dark ? #1c2027 : #ffffff;
+    out property <color> border: dark ? #2e343e : #e2e6ed;
+    out property <color> text: dark ? #e9edf3 : #111827;
+    out property <color> muted: dark ? #a0a9b8 : #556074;
+    out property <color> accent: dark ? #93b4ff : #2457d6;
+    out property <color> tint: dark ? #1e2a40 : #eaf0fd;
+    out property <color> danger: dark ? #ff9e97 : #b42318;
+    out property <color> primary: dark ? #4b69a4 : #456398;
+}
+
+export struct Connection {
+    id: string,
+    name: string,
+    destination: string,
+}
+
+export struct ProfileForm {
+    id: string,
+    name: string,
+    host: string,
+    username: string,
+    port: string,
+    identity: string,
+}
+
+export enum Page { connections, editor, settings, authenticate, confirm-delete }
+export enum Message {
+    none, storage, name, host, username, port, identity, password, terminal,
+    terminal-failed,
+}
+
+component Heading inherits Text {
+    color: Theme.text;
+    font-size: 24px;
+    font-weight: 650;
+    horizontal-alignment: Theme.rtl ? right : left;
+}
+
+component Detail inherits Text {
+    color: Theme.muted;
+    horizontal-alignment: Theme.rtl ? right : left;
+    overflow: elide;
+}
+
+component Field inherits VerticalLayout {
+    in property <string> label;
+    in-out property <string> value <=> entry.text;
+    spacing: 4px;
+    Detail { text: root.label; }
+    entry := LineEdit {
+        accessible-label: root.label;
+        height: 36px;
+    }
+}
+
+component PrimaryButton inherits Rectangle {
+    in property <string> text;
+    in property <bool> enabled: true;
+    callback clicked();
+    accessible-role: button;
+    accessible-label: root.text;
+    accessible-enabled: root.enabled;
+    accessible-action-default => { if root.enabled { root.clicked(); } }
+    forward-focus: keyboard;
+    min-width: caption.preferred-width + 24px;
+    min-height: 36px;
+    max-height: 36px;
+    border-radius: 8px;
+    border-width: keyboard.has-focus ? 2px : 0px;
+    border-color: Theme.accent;
+    background: !root.enabled ? Theme.border : pointer.pressed ? #334b76
+        : pointer.has-hover ? #3c5788 : Theme.primary;
+    caption := Text {
+        text: root.text;
+        color: root.enabled ? white : Theme.muted;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+    keyboard := FocusScope {
+        enabled: root.enabled;
+        key-pressed(event) => {
+            if event.text == Key.Return || event.text == " " {
+                root.clicked();
+                return accept;
+            }
+            reject
+        }
+    }
+    pointer := TouchArea {
+        enabled: root.enabled;
+        clicked => { keyboard.focus(); root.clicked(); }
+    }
+}
+
+component ConnectionCard inherits Rectangle {
+    in property <Connection> item;
+    callback connect();
+    callback edit();
+    background: Theme.surface;
+    border-color: Theme.border;
+    border-width: 1px;
+    border-radius: 12px;
+    Rectangle {
+        x: 12px;
+        y: 12px;
+        width: parent.width - 24px;
+        height: parent.height - 24px;
+        Rectangle {
+            x: Theme.rtl ? parent.width - self.width : 0px;
+            y: (parent.height - self.height) / 2;
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            background: Theme.tint;
+            Text {
+                text: ">_";
+                color: Theme.accent;
+                font-family: "monospace";
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+        }
+        VerticalLayout {
+            x: Theme.rtl ? actions.width + 12px : 48px;
+            width: parent.width - 60px - actions.width;
+            alignment: center;
+            spacing: 4px;
+            Text {
+                text: root.item.name;
+                color: Theme.text;
+                overflow: elide;
+                font-weight: 600;
+                horizontal-alignment: Theme.rtl ? right : left;
+            }
+            Detail {
+                text: "\u{2066}" + root.item.destination + "\u{2069}";
+                font-size: 12px;
+            }
+        }
+        actions := HorizontalLayout {
+            x: Theme.rtl ? 0px : parent.width - self.width;
+            width: self.preferred-width;
+            spacing: 8px;
+            Button { text: @tr("Edit"); clicked => { root.edit(); } }
+            PrimaryButton { text: @tr("Connect"); clicked => { root.connect(); } }
+        }
+    }
+}
+
+export component MainWindow inherits Window {
+    title: "SSH Snap";
+    icon: @image-url("../assets/icons/ssh-snap-128.png");
+    background: Theme.background;
+    preferred-width: 960px;
+    preferred-height: 640px;
+    min-width: 460px;
+    min-height: 540px;
+    default-font-size: 13px;
+
+    in property <[Connection]> connections;
+    in-out property <ProfileForm> draft;
+    in-out property <Page> page: Page.connections;
+    in-out property <Message> message;
+    in-out property <bool> locked;
+    in property <bool> lock-enabled;
+    in property <bool> busy;
+    in property <bool> cards;
+    in property <int> theme-index;
+    in-out property <string> search: "";
+    callback filter(string);
+    callback open-editor(string);
+    callback save-profile(ProfileForm);
+    callback delete-profile(string);
+    callback connect-profile(string);
+    callback authenticate(string);
+    callback disable-lock();
+    callback change-theme(int);
+    callback change-layout(bool);
+
+    VerticalLayout {
+        padding: 24px;
+        spacing: 16px;
+
+        Rectangle {
+            height: 36px;
+            Heading {
+                x: Theme.rtl ? header-actions.width + 8px : 0px;
+                width: parent.width - header-actions.width - 8px;
+                vertical-alignment: center;
+                overflow: elide;
+                text: root.page == Page.connections ? @tr("Connections")
+                    : root.page == Page.settings ? @tr("Settings")
+                    : root.page == Page.authenticate ? @tr("App Lock")
+                    : root.page == Page.confirm-delete ? @tr("Delete connection?")
+                    : root.draft.id == "" ? @tr("New connection") : @tr("Edit connection");
+            }
+            header-actions := HorizontalLayout {
+                x: Theme.rtl ? 0px : parent.width - self.width;
+                width: self.preferred-width;
+                spacing: 8px;
+                if root.page == Page.connections: Button {
+                    text: @tr("Settings");
+                    clicked => { root.message = Message.none; root.page = Page.settings; }
+                }
+                if root.page == Page.connections: PrimaryButton {
+                    text: @tr("New connection");
+                    clicked => { root.open-editor(""); }
+                }
+                if root.page != Page.connections && !root.locked: Button {
+                    text: @tr("Back");
+                    enabled: !root.busy;
+                    clicked => {
+                        root.message = Message.none;
+                        root.page = root.page == Page.confirm-delete ? Page.editor
+                            : root.page == Page.authenticate ? Page.settings : Page.connections;
+                    }
+                }
+            }
+        }
+
+        if root.page == Page.connections: VerticalLayout {
+            spacing: 12px;
+            Rectangle {
+                height: 36px;
+                LineEdit {
+                    x: Theme.rtl ? layout-button.width + 8px : 0px;
+                    width: parent.width - layout-button.width - 8px;
+                    horizontal-alignment: Theme.rtl ? right : left;
+                    text <=> root.search;
+                    placeholder-text: @tr("Search connections");
+                    accessible-label: @tr("Search connections");
+                    min-height: 36px;
+                    edited(text) => { root.filter(text); }
+                }
+                layout-button := Button {
+                    x: Theme.rtl ? 0px : parent.width - self.width;
+                    width: self.preferred-width;
+                    text: root.cards ? @tr("List view") : @tr("Grid view");
+                    clicked => { root.change-layout(!root.cards); }
+                }
+            }
+            if root.connections.length == 0: Detail {
+                vertical-stretch: 1;
+                vertical-alignment: center;
+                horizontal-alignment: center;
+                text: root.search == "" ? @tr("Add a connection to get started.") : @tr("No matching connections.");
+            }
+            if root.connections.length > 0: ScrollView {
+                property <int> columns: root.cards && self.width >= 790px ? 2 : 1;
+                property <length> card-width: (self.visible-width - (columns - 1) * 12px) / columns;
+                content-height: ceil(root.connections.length / columns) * 76px - 8px;
+                content-width: self.visible-width;
+                for connection[i] in root.connections: ConnectionCard {
+                    x: (Theme.rtl ? columns - 1 - mod(i, columns) : mod(i, columns)) * (card-width + 12px);
+                    y: floor(i / columns) * 76px;
+                    width: card-width;
+                    height: 68px;
+                    item: connection;
+                    connect => { root.connect-profile(connection.id); }
+                    edit => { root.open-editor(connection.id); }
+                }
+            }
+        }
+
+        if root.page == Page.editor: ScrollView {
+            VerticalLayout {
+                width: min(parent.width, 584px);
+                x: (parent.width - self.width) / 2;
+                height: self.preferred-height;
+                spacing: 12px;
+                Field { label: @tr("Name"); value <=> root.draft.name; }
+                Field { label: @tr("Host"); value <=> root.draft.host; }
+                HorizontalLayout {
+                    spacing: 12px;
+                    Field { label: @tr("Username"); value <=> root.draft.username; }
+                    Field { width: 168px; label: @tr("Port"); value <=> root.draft.port; }
+                }
+                Field { label: @tr("SSH key path (optional)"); value <=> root.draft.identity; }
+                HorizontalLayout {
+                    alignment: Theme.rtl ? start : end;
+                    spacing: 8px;
+                    height: 36px;
+                    if root.draft.id != "": Button {
+                        text: @tr("Delete");
+                        clicked => { root.message = Message.none; root.page = Page.confirm-delete; }
+                    }
+                    PrimaryButton {
+                        text: @tr("Save");
+                        clicked => { root.save-profile(root.draft); }
+                    }
+                }
+            }
+        }
+
+        if root.page == Page.settings: VerticalLayout {
+            max-width: 584px;
+            spacing: 12px;
+            Detail { text: @tr("Color scheme"); }
+            ComboBox {
+                model: [@tr("System"), @tr("Light"), @tr("Dark")];
+                current-index: root.theme-index;
+                selected => { root.change-theme(self.current-index); }
+            }
+            Detail { text: @tr("App Lock encrypts saved profiles with your Linux login password."); wrap: word-wrap; }
+            Button {
+                text: root.lock-enabled ? @tr("Disable App Lock") : @tr("Enable App Lock");
+                clicked => {
+                    root.message = Message.none;
+                    if root.lock-enabled { root.disable-lock(); }
+                    else { root.page = Page.authenticate; }
+                }
+            }
+            Rectangle { vertical-stretch: 1; }
+        }
+
+        if root.page == Page.authenticate: VerticalLayout {
+            max-width: 584px;
+            spacing: 12px;
+            Detail { text: @tr("Linux login password"); }
+            password := LineEdit {
+                input-type: InputType.password;
+                accessible-label: @tr("Linux login password");
+                accessible-value: "";
+                enabled: !root.busy;
+                accepted => { root.authenticate(self.text); self.text = ""; }
+            }
+            PrimaryButton {
+                text: root.busy ? @tr("Checking password…") : root.locked ? @tr("Unlock") : @tr("Enable App Lock");
+                enabled: !root.busy;
+                clicked => { root.authenticate(password.text); password.text = ""; }
+            }
+            Rectangle { vertical-stretch: 1; }
+        }
+
+        if root.page == Page.confirm-delete: VerticalLayout {
+            max-width: 584px;
+            spacing: 12px;
+            Detail { text: root.draft.name; }
+            Button { text: @tr("Delete connection"); clicked => { root.delete-profile(root.draft.id); } }
+            Rectangle { vertical-stretch: 1; }
+        }
+
+        if root.message != Message.none: Text {
+            color: Theme.danger;
+            horizontal-alignment: Theme.rtl ? right : left;
+            wrap: word-wrap;
+            accessible-role: text;
+            text: root.message == Message.storage ? @tr("Could not read or save connection data.")
+                : root.message == Message.name ? @tr("Enter a connection name.")
+                : root.message == Message.host ? @tr("Enter a hostname or IP address.")
+                : root.message == Message.username ? @tr("Enter a valid SSH username.")
+                : root.message == Message.port ? @tr("Enter a port from 1 to 65535.")
+                : root.message == Message.identity ? @tr("Enter a valid SSH key path.")
+                : root.message == Message.password ? @tr("The login password was not accepted.")
+                : root.message == Message.terminal ? @tr("Could not start a system terminal.")
+                : @tr("The terminal or SSH exited with an error.");
+        }
+    }
+}

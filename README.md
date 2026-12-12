@@ -1,76 +1,36 @@
-<p align="center">
-  <img src="assets/app_icon.png" width="128" height="128" alt="ssh-snap Logo">
-</p>
+# SSH Snap
 
-# 🚀 ssh-snap
+Save, search, and open SSH connections on Linux. SSH Snap uses Rust and Slint for the desktop interface and opens each connection in the system terminal.
 
-**A modern, clean SSH manager built for the GNOME desktop.**  
-Built with 🦀 **Rust**, **GTK4**, and **Libadwaita**, `ssh-snap` is fast, safe, and easy to use.
+- Search by connection name, host, or username. Switch between list and grid views.
+- Save a port and optional SSH key path with each profile. OpenSSH handles host verification, SSH agents, passwords, and key passphrases.
+- Use the system color scheme or choose light or dark. The interface follows English, Hebrew, and Arabic locale settings.
 
----
+## Build and run
 
-## ✨ Key Features
-
-### 🎨 Native Feel
-*   **Modern Design**: Looks and feels like a native part of GNOME.
-*   **Simple Layouts**: Easily switch between a **Dashboard** 📊 and a **Sidebar** 🗂️.
-*   **Dark Mode**: Automatically matches your system colors.
-
-### 🔐 Safe and Sound
-*   **Strong Encryption**: Your data is securely locked with **AES-256-GCM** 🛡️.
-*   **Trusted Security**: Uses **Argon2id** to make sure your keys are extra safe.
-*   **Keychain Ready**: Saves your passwords safely in your system's built-in key storage 🔑.
-*   **Identity Check**: Works with standard Linux tools to verify who you are.
-
-### ⚡ Built-in Terminal
-*   **Fast Connection**: A smooth, snappy terminal right inside the app ⌨️.
-*   **Stay Organized**: Keep all your server sessions open and easy to find in one place.
-
----
-
-## 📦 Installation
-
-### 📥 Debian / Ubuntu (Recommended)
-You can now install the pre-compiled `.deb` package directly:
+Use Rust 1.95 or newer, the PAM development library and libclang (`libpam0g-dev` and `libclang-dev` on Debian-based systems), the OpenSSH client, and a desktop terminal. SSH Snap tries `xdg-terminal-exec` first and falls back to `x-terminal-emulator` when it is unavailable.
 
 ```bash
-sudo dpkg -i target/debian/ssh-snap_1.0.0-1_amd64.deb
-sudo apt-get install -f  # Install missing dependencies
-```
-
-### 🛠️ Building from Source
-Ensure you have the required development headers: `libgtk-4-dev`, `libadwaita-1-dev`, `libvte-2.91-gtk4-dev`, `libpam0g-dev`.
-
-```bash
-# Clone and Build
-git clone https://github.com/sudo-py-dev/ssh-snap.git
-cd ssh-snap
-cargo build --release
-
-# Run
+cargo build --locked --release
 ./target/release/ssh-snap
 ```
 
----
+Select **New connection**, enter the server details, and select **Save**. Use **Connect** to open a session. Set terminal fonts and colors in your terminal emulator.
 
-## 🚀 Quick Start
-1.  **Add a Server**: Click the **+** (Plus) button in the header bar.
-2.  **Authenticate**: Enter your credentials. If "Secure Store" is enabled, your data is AES-encrypted at rest.
-3.  **Connect**: Double-click any profile to launch an integrated SSH session immediately.
+## App Lock
 
----
+App Lock encrypts connection profiles with AES-256-GCM. It derives the encryption key from your Linux login password using Argon2id. Disable App Lock before changing your login password, then enable it again with the new password.
 
-## 📂 Project Architecture
-*   `src/core/`: Security engine (Encryption, PAM, Keyring).
-*   `src/ui/`: GTK4/Adwaita components and window management.
-*   `src/models/`: Robust data structures and persistence logic.
+Existing SSH Snap profiles and appearance settings load from the same configuration directory. App Lock covers saved connection profiles. OpenSSH manages authentication separately.
 
----
+## Checks
 
-## 📜 License
-Licensed under the **MIT License**. See [LICENSE](LICENSE) for details.
+```bash
+cargo fmt --all --check
+cargo test --locked
+cargo clippy --locked --all-targets -- -D warnings
+```
 
----
-<p align="center">
-  Made with ❤️ for the Linux Community.
-</p>
+## License
+
+SSH Snap source is licensed under [Apache License 2.0](LICENSE). Slint is a separately licensed dependency. Review [Slint's licensing options](https://slint.dev/legal/) before distributing a binary.

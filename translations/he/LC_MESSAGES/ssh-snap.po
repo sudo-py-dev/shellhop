@@ -1,0 +1,169 @@
+msgid ""
+msgstr ""
+"Language: he\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgctxt "ConnectionCard"
+msgid "Edit"
+msgstr "עריכה"
+
+msgctxt "ConnectionCard"
+msgid "Connect"
+msgstr "התחברות"
+
+msgctxt "MainWindow"
+msgid "Connections"
+msgstr "חיבורים"
+
+msgctxt "MainWindow"
+msgid "Settings"
+msgstr "הגדרות"
+
+msgctxt "MainWindow"
+msgid "App Lock"
+msgstr "נעילת האפליקציה"
+
+msgctxt "MainWindow"
+msgid "Delete connection?"
+msgstr "למחוק את החיבור?"
+
+msgctxt "MainWindow"
+msgid "New connection"
+msgstr "חיבור חדש"
+
+msgctxt "MainWindow"
+msgid "Edit connection"
+msgstr "עריכת חיבור"
+
+msgctxt "MainWindow"
+msgid "Back"
+msgstr "חזרה"
+
+msgctxt "MainWindow"
+msgid "Search connections"
+msgstr "חיפוש חיבורים"
+
+msgctxt "MainWindow"
+msgid "List view"
+msgstr "תצוגת רשימה"
+
+msgctxt "MainWindow"
+msgid "Grid view"
+msgstr "תצוגת רשת"
+
+msgctxt "MainWindow"
+msgid "Add a connection to get started."
+msgstr "הוסיפו חיבור כדי להתחיל."
+
+msgctxt "MainWindow"
+msgid "No matching connections."
+msgstr "לא נמצאו חיבורים מתאימים."
+
+msgctxt "MainWindow"
+msgid "Name"
+msgstr "שם"
+
+msgctxt "MainWindow"
+msgid "Host"
+msgstr "שרת"
+
+msgctxt "MainWindow"
+msgid "Username"
+msgstr "שם משתמש"
+
+msgctxt "MainWindow"
+msgid "Port"
+msgstr "פורט"
+
+msgctxt "MainWindow"
+msgid "SSH key path (optional)"
+msgstr "נתיב למפתח SSH (אופציונלי)"
+
+msgctxt "MainWindow"
+msgid "Delete"
+msgstr "מחיקה"
+
+msgctxt "MainWindow"
+msgid "Save"
+msgstr "שמירה"
+
+msgctxt "MainWindow"
+msgid "Color scheme"
+msgstr "ערכת צבעים"
+
+msgctxt "MainWindow"
+msgid "System"
+msgstr "הגדרת המערכת"
+
+msgctxt "MainWindow"
+msgid "Light"
+msgstr "בהיר"
+
+msgctxt "MainWindow"
+msgid "Dark"
+msgstr "כהה"
+
+msgctxt "MainWindow"
+msgid "App Lock encrypts saved profiles with your Linux login password."
+msgstr "נעילת האפליקציה מצפינה פרופילים שמורים באמצעות סיסמת הכניסה ל־Linux."
+
+msgctxt "MainWindow"
+msgid "Disable App Lock"
+msgstr "ביטול נעילת האפליקציה"
+
+msgctxt "MainWindow"
+msgid "Enable App Lock"
+msgstr "הפעלת נעילת האפליקציה"
+
+msgctxt "MainWindow"
+msgid "Linux login password"
+msgstr "סיסמת כניסה ל־Linux"
+
+msgctxt "MainWindow"
+msgid "Checking password…"
+msgstr "הסיסמה נבדקת…"
+
+msgctxt "MainWindow"
+msgid "Unlock"
+msgstr "ביטול נעילה"
+
+msgctxt "MainWindow"
+msgid "Delete connection"
+msgstr "מחיקת החיבור"
+
+msgctxt "MainWindow"
+msgid "Could not read or save connection data."
+msgstr "לא ניתן לקרוא או לשמור את נתוני החיבור."
+
+msgctxt "MainWindow"
+msgid "Enter a connection name."
+msgstr "יש להזין שם לחיבור."
+
+msgctxt "MainWindow"
+msgid "Enter a hostname or IP address."
+msgstr "יש להזין שם שרת או כתובת IP."
+
+msgctxt "MainWindow"
+msgid "Enter a valid SSH username."
+msgstr "יש להזין שם משתמש תקין ל־SSH."
+
+msgctxt "MainWindow"
+msgid "Enter a port from 1 to 65535."
+msgstr "יש להזין פורט בין 1 ל־65535."
+
+msgctxt "MainWindow"
+msgid "Enter a valid SSH key path."
+msgstr "יש להזין נתיב תקין למפתח SSH."
+
+msgctxt "MainWindow"
+msgid "The login password was not accepted."
+msgstr "סיסמת הכניסה נדחתה."
+
+msgctxt "MainWindow"
+msgid "Could not start a system terminal."
+msgstr "לא ניתן לפתוח את מסוף המערכת."
+
+msgctxt "MainWindow"
+msgid "The terminal or SSH exited with an error."
+msgstr "המסוף או SSH נסגרו עקב שגיאה."

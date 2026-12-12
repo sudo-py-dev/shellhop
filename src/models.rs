@@ -13,6 +13,16 @@ pub struct SshProfile {
     pub identity_file: Option<PathBuf>,
 }
 
+impl SshProfile {
+    pub fn destination(&self) -> String {
+        if self.host.contains(':') {
+            format!("{}@[{}]:{}", self.username, self.host, self.port)
+        } else {
+            format!("{}@{}:{}", self.username, self.host, self.port)
+        }
+    }
+}
+
 #[derive(Debug, Serialize, Deserialize, Clone)]
 #[serde(deny_unknown_fields)]
 pub struct AppSettings {
@@ -35,4 +45,3 @@ impl Default for AppSettings {
         }
     }
 }
-
