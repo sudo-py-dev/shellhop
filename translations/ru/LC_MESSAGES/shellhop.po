@@ -1,0 +1,381 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgctxt "SearchField"
+msgid "Clear search"
+msgstr "Очистить поиск"
+
+msgctxt "PageHeader"
+msgid "Back"
+msgstr "Назад"
+
+msgctxt "ConnectionRow"
+msgid "Connect"
+msgstr "Подключиться"
+
+msgctxt "ConnectionRow"
+msgid "Edit"
+msgstr "Изменить"
+
+msgctxt "DialogPanel"
+msgid "Close"
+msgstr "Закрыть"
+
+msgctxt "MainWindow"
+msgid "System"
+msgstr "Системный"
+
+msgctxt "MainWindow"
+msgid "Could not read or save connection data."
+msgstr "Не удалось прочитать или сохранить данные подключений."
+
+msgctxt "MainWindow"
+msgid "Enter a connection name."
+msgstr "Введите имя подключения."
+
+msgctxt "MainWindow"
+msgid "Enter a hostname or IP address."
+msgstr "Введите имя хоста или IP-адрес."
+
+msgctxt "MainWindow"
+msgid "Enter a valid SSH username."
+msgstr "Введите допустимое имя пользователя SSH."
+
+msgctxt "MainWindow"
+msgid "Enter a port from 1 to 65535."
+msgstr "Введите порт от 1 до 65535."
+
+msgctxt "MainWindow"
+msgid "Enter a valid SSH key path."
+msgstr "Введите допустимый путь к ключу SSH."
+
+msgctxt "MainWindow"
+msgid "The login password was not accepted."
+msgstr "Пароль входа не принят."
+
+msgctxt "MainWindow"
+msgid "Could not start a system terminal."
+msgstr "Не удалось запустить системный терминал."
+
+msgctxt "MainWindow"
+msgid "Could not open the selected item."
+msgstr "Не удалось открыть выбранный элемент."
+
+msgctxt "MainWindow"
+msgid "The terminal or SSH exited with an error."
+msgstr "Терминал или SSH завершился с ошибкой."
+
+msgctxt "MainWindow"
+msgid "Connections"
+msgstr "Подключения"
+
+msgctxt "MainWindow"
+msgid "New connection"
+msgstr "Новое подключение"
+
+msgctxt "MainWindow"
+msgid "Settings"
+msgstr "Настройки"
+
+msgctxt "MainWindow"
+msgid "Add a connection to get started."
+msgstr "Добавьте подключение, чтобы начать."
+
+msgctxt "MainWindow"
+msgid "Search connections"
+msgstr "Поиск подключений"
+
+msgctxt "MainWindow"
+msgid "List view"
+msgstr "Список"
+
+msgctxt "MainWindow"
+msgid "Grid view"
+msgstr "Сетка"
+
+msgctxt "MainWindow"
+msgid "No matching connections."
+msgstr "Нет подходящих подключений."
+
+msgctxt "MainWindow"
+msgid "Shellhop {0} is available"
+msgstr "Доступна версия Shellhop {0}"
+
+msgctxt "MainWindow"
+msgid "Software update"
+msgstr "Обновление программы"
+
+msgctxt "MainWindow"
+msgid "App Lock"
+msgstr "Блокировка приложения"
+
+msgctxt "MainWindow"
+msgid "Delete connection?"
+msgstr "Удалить подключение?"
+
+msgctxt "MainWindow"
+msgid "Edit connection"
+msgstr "Изменить подключение"
+
+msgctxt "MainWindow"
+msgid "Name"
+msgstr "Имя"
+
+msgctxt "MainWindow"
+msgid "Host"
+msgstr "Хост"
+
+msgctxt "MainWindow"
+msgid "Username"
+msgstr "Имя пользователя"
+
+msgctxt "MainWindow"
+msgid "Port"
+msgstr "Порт"
+
+msgctxt "MainWindow"
+msgid "SSH key path (optional)"
+msgstr "Путь к ключу SSH (необязательно)"
+
+msgctxt "MainWindow"
+msgid "Browse"
+msgstr "Обзор"
+
+msgctxt "MainWindow"
+msgid "Select SSH key"
+msgstr "Выберите ключ SSH"
+
+msgctxt "MainWindow"
+msgid "Delete"
+msgstr "Удалить"
+
+msgctxt "MainWindow"
+msgid "Save"
+msgstr "Сохранить"
+
+msgctxt "MainWindow"
+msgid "Linux login password"
+msgstr "Пароль входа в Linux"
+
+msgctxt "MainWindow"
+msgid "Checking password…"
+msgstr "Проверка пароля…"
+
+msgctxt "MainWindow"
+msgid "Unlock"
+msgstr "Разблокировать"
+
+msgctxt "MainWindow"
+msgid "Enable App Lock"
+msgstr "Включить блокировку"
+
+msgctxt "MainWindow"
+msgid "Cancel"
+msgstr "Отмена"
+
+msgctxt "MainWindow"
+msgid "Delete connection"
+msgstr "Удалить подключение"
+
+msgctxt "SettingsPage"
+msgid "General"
+msgstr "Общие"
+
+msgctxt "SettingsPage"
+msgid "Language"
+msgstr "Язык"
+
+msgctxt "SettingsPage"
+msgid "Color scheme"
+msgstr "Цветовая схема"
+
+msgctxt "SettingsPage"
+msgid "Choose how Shellhop looks."
+msgstr "Выберите внешний вид Shellhop."
+
+msgctxt "SettingsPage"
+msgid "Light"
+msgstr "Светлая"
+
+msgctxt "SettingsPage"
+msgid "Dark"
+msgstr "Тёмная"
+
+msgctxt "SettingsPage"
+msgid "System"
+msgstr "Системный"
+
+msgctxt "SettingsPage"
+msgid "Connection layout"
+msgstr "Вид подключений"
+
+msgctxt "SettingsPage"
+msgid "List"
+msgstr "Список"
+
+msgctxt "SettingsPage"
+msgid "Grid"
+msgstr "Сетка"
+
+msgctxt "SettingsPage"
+msgid "Security"
+msgstr "Безопасность"
+
+msgctxt "SettingsPage"
+msgid "App Lock"
+msgstr "Блокировка приложения"
+
+msgctxt "SettingsPage"
+msgid "Encrypt saved connections with your Linux password."
+msgstr "Шифровать сохранённые подключения паролем Linux."
+
+msgctxt "SettingsPage"
+msgid "Connections"
+msgstr "Подключения"
+
+msgctxt "SettingsPage"
+msgid "System terminal"
+msgstr "Системный терминал"
+
+msgctxt "SettingsPage"
+msgid "SSH sessions open in your default terminal."
+msgstr "Сеансы SSH открываются в терминале по умолчанию."
+
+msgctxt "SettingsPage"
+msgid "Profile data"
+msgstr "Данные профилей"
+
+msgctxt "SettingsPage"
+msgid "Saved connections and preferences."
+msgstr "Сохранённые подключения и настройки."
+
+msgctxt "SettingsPage"
+msgid "Open folder"
+msgstr "Открыть папку"
+
+msgctxt "SettingsPage"
+msgid "Updates"
+msgstr "Обновления"
+
+msgctxt "SettingsPage"
+msgid "Software update"
+msgstr "Обновление программы"
+
+msgctxt "SettingsPage"
+msgid "Updates are signed and checked before the installer opens."
+msgstr "Обновления подписаны и проверяются до запуска установщика."
+
+msgctxt "SettingsPage"
+msgid "View update"
+msgstr "Показать обновление"
+
+msgctxt "SettingsPage"
+msgid "Check now"
+msgstr "Проверить сейчас"
+
+msgctxt "SettingsPage"
+msgid "Automatic updates"
+msgstr "Автоматические обновления"
+
+msgctxt "SettingsPage"
+msgid "Check for updates and download them for you to install."
+msgstr "Проверять обновления и загружать их для установки."
+
+msgctxt "SettingsPage"
+msgid "About"
+msgstr "О программе"
+
+msgctxt "SettingsPage"
+msgid "Source code"
+msgstr "Исходный код"
+
+msgctxt "TitleBar"
+msgid "Minimize"
+msgstr "Свернуть"
+
+msgctxt "TitleBar"
+msgid "Restore window"
+msgstr "Восстановить окно"
+
+msgctxt "TitleBar"
+msgid "Maximize"
+msgstr "Развернуть"
+
+msgctxt "TitleBar"
+msgid "Close"
+msgstr "Закрыть"
+
+msgctxt "UpdatePanel"
+msgid "Could not reach the update server."
+msgstr "Не удалось связаться с сервером обновлений."
+
+msgctxt "UpdatePanel"
+msgid "The release does not contain a supported installer."
+msgstr "В выпуске нет поддерживаемого установщика."
+
+msgctxt "UpdatePanel"
+msgid "The update could not be verified."
+msgstr "Не удалось проверить обновление."
+
+msgctxt "UpdatePanel"
+msgid "Could not save or read the update on this computer."
+msgstr "Не удалось сохранить или прочитать обновление на этом компьютере."
+
+msgctxt "UpdatePanel"
+msgid "Could not open the installer."
+msgstr "Не удалось открыть установщик."
+
+msgctxt "UpdatePanel"
+msgid "Checking for updates…"
+msgstr "Поиск обновлений…"
+
+msgctxt "UpdatePanel"
+msgid "Download the update to verify it before opening the installer."
+msgstr "Загрузите обновление, чтобы проверить его перед запуском установщика."
+
+msgctxt "UpdatePanel"
+msgid "Downloading and verifying the update…"
+msgstr "Загрузка и проверка обновления…"
+
+msgctxt "UpdatePanel"
+msgid "The download is verified. Open the installer when you are ready."
+msgstr "Загрузка проверена. Откройте установщик, когда будете готовы."
+
+msgctxt "UpdatePanel"
+msgid "Opening the verified installer…"
+msgstr "Открытие проверенного установщика…"
+
+msgctxt "UpdatePanel"
+msgid "Complete the installation, then reopen Shellhop."
+msgstr "Завершите установку и снова откройте Shellhop."
+
+msgctxt "UpdatePanel"
+msgid "You are up to date."
+msgstr "У вас последняя версия."
+
+msgctxt "UpdatePanel"
+msgid "You can try again when you are ready."
+msgstr "Вы можете повторить попытку позже."
+
+msgctxt "UpdatePanel"
+msgid "Later"
+msgstr "Позже"
+
+msgctxt "UpdatePanel"
+msgid "Close"
+msgstr "Закрыть"
+
+msgctxt "UpdatePanel"
+msgid "Download update"
+msgstr "Загрузить обновление"
+
+msgctxt "UpdatePanel"
+msgid "Open installer"
+msgstr "Открыть установщик"
+
+msgctxt "UpdatePanel"
+msgid "Retry"
+msgstr "Повторить"

@@ -1,0 +1,71 @@
+// Adapted from Fast Workflows. See icons/LICENSE for the MIT notice.
+import { Action, Banner, Icons, Row } from "components.slint";
+import { Theme } from "theme.slint";
+
+export enum UpdatePhase { idle, checking, available, downloading, ready, opening, opened, current, failed }
+export enum UpdateIssue { none, network, release, integrity, storage, installer }
+
+export component UpdatePanel inherits VerticalLayout {
+    in property <UpdatePhase> phase;
+    in property <UpdateIssue> issue;
+    callback download();
+    callback open();
+    callback retry();
+    callback dismiss();
+    property <bool> offer: root.phase == UpdatePhase.available || root.phase == UpdatePhase.ready;
+    spacing: Theme.space-3;
+
+    if root.phase == UpdatePhase.failed: Banner {
+        text: root.issue == UpdateIssue.network ? @tr("Could not reach the update server.")
+            : root.issue == UpdateIssue.release ? @tr("The release does not contain a supported installer.")
+            : root.issue == UpdateIssue.integrity ? @tr("The update could not be verified.")
+            : root.issue == UpdateIssue.storage ? @tr("Could not save or read the update on this computer.")
+            : @tr("Could not open the installer.");
+    }
+
+    Text {
+        text: root.phase == UpdatePhase.checking ? @tr("Checking for updates…")
+            : root.phase == UpdatePhase.available ? @tr("Download the update to verify it before opening the installer.")
+            : root.phase == UpdatePhase.downloading ? @tr("Downloading and verifying the update…")
+            : root.phase == UpdatePhase.ready ? @tr("The download is verified. Open the installer when you are ready.")
+            : root.phase == UpdatePhase.opening ? @tr("Opening the verified installer…")
+            : root.phase == UpdatePhase.opened ? @tr("Complete the installation, then reopen Shellhop.")
+            : root.phase == UpdatePhase.current ? @tr("You are up to date.")
+            : @tr("You can try again when you are ready.");
+        color: Theme.secondary;
+        font-size: Theme.font-body;
+        horizontal-alignment: Theme.start;
+        wrap: word-wrap;
+        vertical-stretch: 1;
+    }
+
+    Row {
+        alignment: end;
+        dismiss := Action {
+            text: root.offer ? @tr("Later") : @tr("Close");
+            quiet: true;
+            clicked => { root.dismiss(); }
+        }
+        if root.phase == UpdatePhase.available: Action {
+            text: @tr("Download update");
+            icon: Icons.refresh;
+            primary: true;
+            autofocus: true;
+            clicked => { root.download(); }
+        }
+        if root.phase == UpdatePhase.ready: Action {
+            text: @tr("Open installer");
+            icon: Icons.open;
+            primary: true;
+            autofocus: true;
+            clicked => { root.open(); }
+        }
+        if root.phase == UpdatePhase.failed: Action {
+            text: @tr("Retry");
+            icon: Icons.refresh;
+            primary: true;
+            autofocus: true;
+            clicked => { root.retry(); }
+        }
+    }
+}

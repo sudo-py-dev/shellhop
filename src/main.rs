@@ -1,18 +1,22 @@
 use anyhow::{Context, Result};
 use secrecy::SecretString;
+use shellhop::app::AppState;
+use shellhop::core::ssh::{SshError, SshSession, spawn_ssh_in_terminal};
+use shellhop::i18n;
+use shellhop::models::SshProfile;
 use slint::{ComponentHandle, ModelRc, VecModel, language::ColorScheme};
-use ssh_snap::app::AppState;
-use ssh_snap::core::ssh::{SshError, SshSession, spawn_ssh_in_terminal};
-use ssh_snap::models::SshProfile;
 use std::path::PathBuf;
 use std::process::Command;
 use std::sync::Arc;
+use std::sync::atomic::{AtomicU64, Ordering};
 use uuid::Uuid;
 
 slint::include_modules!();
 
+mod update_flow;
+
 fn main() -> Result<()> {
-    if let Err(error) = simple_logger::init_with_level(log::Level::Warn) {
+    if let Err(error) = init_logging() {
         eprintln!("Could not initialize logging: {error}");
     }
 
@@ -24,9 +28,6 @@ fn main() -> Result<()> {
         }
     });
     ui.set_version(env!("CARGO_PKG_VERSION").into());
-    let language = preferred_language();
-    slint::select_bundled_translation(language)?;
-    ui.global::<Theme>().set_rtl(!language.is_empty());
     refresh_preferences(&ui, &state);
     if ui.get_lock_enabled() {
         ui.set_locked(true);
@@ -37,29 +38,66 @@ fn main() -> Result<()> {
 
     wire_profiles(&ui, &state);
     wire_preferences(&ui, &state);
+    update_flow::connect(&ui);
     ui.run()?;
     Ok(())
 }
 
-fn preferred_language() -> &'static str {
-    ["LANGUAGE", "LC_ALL", "LC_MESSAGES", "LANG"]
-        .into_iter()
-        .filter_map(|key| std::env::var(key).ok())
-        .find(|locale| !locale.is_empty())
-        .and_then(|locale| {
-            locale
-                .split([':', '_', '-', '.', '@'])
-                .next()
-                .map(str::to_owned)
-        })
-        .map_or("", |language| match language.as_str() {
-            "ar" => "ar",
-            "he" | "iw" => "he",
-            _ => "",
-        })
+fn init_logging() -> Result<(), log::SetLoggerError> {
+    struct DesktopLogger(simple_logger::SimpleLogger);
+
+    impl log::Log for DesktopLogger {
+        fn enabled(&self, metadata: &log::Metadata<'_>) -> bool {
+            self.0.enabled(metadata)
+        }
+
+        fn log(&self, record: &log::Record<'_>) {
+            // Winit initializes its Wayland decoration frame even when Slint
+            // supplies the title bar. Ignore empty and stray separator tokens.
+            if record.level() == log::Level::Warn
+                && record.target() == "sctk_adwaita::buttons"
+                && record
+                    .args()
+                    .to_string()
+                    .strip_prefix("Ignoring unknown button type:")
+                    .is_some_and(|token| matches!(token.trim(), "" | "\\"))
+            {
+                return;
+            }
+            self.0.log(record);
+        }
+
+        fn flush(&self) {
+            self.0.flush();
+        }
+    }
+
+    let level = log::LevelFilter::Warn;
+    log::set_boxed_logger(Box::new(DesktopLogger(
+        simple_logger::SimpleLogger::new().with_level(level),
+    )))?;
+    log::set_max_level(level);
+    Ok(())
+}
+
+fn apply_language(ui: &MainWindow, preference: &str) {
+    let language = i18n::resolve(preference, |key| std::env::var(key).ok());
+    if let Err(error) = slint::select_bundled_translation(language) {
+        log::warn!("Could not select the {language} interface language: {error}");
+    }
+    ui.global::<Theme>()
+        .set_rtl(i18n::is_right_to_left(language));
+    ui.set_language_index(i18n::menu_index(preference) as i32);
 }
 
 fn wire_profiles(ui: &MainWindow, state: &Arc<AppState>) {
+    let weak = ui.as_weak();
+    ui.on_browse_identity(move |title| {
+        if let Some(ui) = weak.upgrade() {
+            browse_identity(&ui, title);
+        }
+    });
+
     let weak = ui.as_weak();
     let app = state.clone();
     ui.on_filter(move |_| {
@@ -130,6 +168,7 @@ fn wire_profiles(ui: &MainWindow, state: &Arc<AppState>) {
 
     let weak = ui.as_weak();
     let app = state.clone();
+    let launches = Arc::new(AtomicU64::new(0));
     ui.on_connect_profile(move |id| {
         let Some(ui) = weak.upgrade() else { return };
         let Some(profile) = find_profile(&app, &id) else {
@@ -152,17 +191,67 @@ fn wire_profiles(ui: &MainWindow, state: &Arc<AppState>) {
         };
         ui.set_message(Message::None);
         let weak = ui.as_weak();
+        // Only the latest connection may report a failure; an older session that exits
+        // later must not show an error over newer work.
+        let attempt = launches.fetch_add(1, Ordering::SeqCst) + 1;
+        let launches = launches.clone();
         std::thread::spawn(move || {
             if terminal.wait().is_ok_and(|status| status.success()) {
                 return;
             }
             let _ = weak.upgrade_in_event_loop(move |ui| {
-                if ui.get_page() == Page::Connections && ui.get_message() == Message::None {
+                if launches.load(Ordering::SeqCst) == attempt
+                    && ui.get_page() == Page::Connections
+                    && ui.get_message() == Message::None
+                {
                     ui.set_message(Message::TerminalFailed);
                 }
             });
         });
     });
+}
+
+fn browse_identity(ui: &MainWindow, title: slint::SharedString) {
+    if ui.get_key_picker_open() {
+        return;
+    }
+
+    let mut dialog = rfd::AsyncFileDialog::new()
+        .set_title(title.as_str())
+        .set_parent(&ui.window().window_handle());
+    let draft = ui.get_draft();
+    let existing_folder = std::path::Path::new(draft.identity.as_str())
+        .parent()
+        .filter(|path| path.is_absolute() && path.is_dir());
+    let base_dirs = directories::BaseDirs::new();
+    let ssh_folder = base_dirs.as_ref().map(|dirs| dirs.home_dir().join(".ssh"));
+    if let Some(folder) =
+        existing_folder.or_else(|| ssh_folder.as_deref().filter(|path| path.is_dir()))
+    {
+        dialog = dialog.set_directory(folder);
+    }
+
+    ui.set_key_picker_open(true);
+    let weak = ui.as_weak();
+    if let Err(error) = slint::spawn_local(async move {
+        let picked = dialog.pick_file().await;
+        let Some(ui) = weak.upgrade() else { return };
+        ui.set_key_picker_open(false);
+        if let Some(file) = picked {
+            if let Some(path) = file.path().to_str() {
+                let mut draft = ui.get_draft();
+                draft.identity = path.into();
+                ui.set_draft(draft);
+                ui.set_message(Message::None);
+            } else {
+                ui.set_message(Message::Identity);
+            }
+        }
+    }) {
+        ui.set_key_picker_open(false);
+        ui.set_message(Message::Identity);
+        log::warn!("Could not start the SSH key picker: {error}");
+    }
 }
 
 fn wire_preferences(ui: &MainWindow, state: &Arc<AppState>) {
@@ -171,7 +260,7 @@ fn wire_preferences(ui: &MainWindow, state: &Arc<AppState>) {
     ui.on_open_settings_link(move |link| {
         let target = match link {
             SettingsLink::Profiles => profile_folder.as_os_str(),
-            SettingsLink::Source => std::ffi::OsStr::new("https://github.com/sudo-py-dev/ssh-snap"),
+            SettingsLink::Source => std::ffi::OsStr::new("https://github.com/sudo-py-dev/shellhop"),
         };
         let mut command = Command::new("xdg-open");
         command.arg(target);
@@ -212,6 +301,29 @@ fn wire_preferences(ui: &MainWindow, state: &Arc<AppState>) {
             app.update_preferences(|settings| {
                 settings.layout_mode = if cards { "cards" } else { "sidebar" }.into();
             }),
+        );
+        refresh_preferences(&ui, &app);
+    });
+
+    let weak = ui.as_weak();
+    let app = state.clone();
+    ui.on_change_language(move |index| {
+        let Some(ui) = weak.upgrade() else { return };
+        let language = i18n::preference_at(usize::try_from(index).unwrap_or(0));
+        report(
+            &ui,
+            app.update_preferences(|settings| settings.language = language.into()),
+        );
+        refresh_preferences(&ui, &app);
+    });
+
+    let weak = ui.as_weak();
+    let app = state.clone();
+    ui.on_change_auto_updates(move |enabled| {
+        let Some(ui) = weak.upgrade() else { return };
+        report(
+            &ui,
+            app.update_preferences(|settings| settings.auto_updates = enabled),
         );
         refresh_preferences(&ui, &app);
     });
@@ -275,10 +387,7 @@ fn authenticate(app: &AppState, password: &SecretString, unlocking: bool) -> Res
     let result = if unlocking {
         app.unlock_profiles(password)
     } else {
-        app.storage
-            .setup_encryption(password)
-            .map_err(anyhow::Error::from)
-            .and_then(|()| app.set_lock_enabled(true))
+        app.enable_lock(password)
     };
     result.map_err(|error| {
         log::warn!("Could not update App Lock: {error:#}");
@@ -374,6 +483,8 @@ fn refresh_preferences(ui: &MainWindow, app: &AppState) {
     ui.set_theme_index(index);
     ui.set_cards(settings.layout_mode == "cards");
     ui.set_lock_enabled(settings.lock_enabled);
+    ui.set_auto_updates(settings.auto_updates);
+    apply_language(ui, &settings.language);
 }
 
 fn finish_profile_edit(ui: &MainWindow, app: &AppState, result: Result<()>) {
@@ -391,5 +502,114 @@ fn report(ui: &MainWindow, result: Result<()>) -> bool {
     } else {
         ui.set_message(Message::None);
         true
+    }
+}
+
+#[cfg(test)]
+mod ui_tests {
+    use super::*;
+    use i_slint_backend_testing::ElementHandle;
+    use slint::Model;
+    use std::time::Duration;
+
+    #[test]
+    fn connection_editor_lays_out_key_picker_in_both_directions() {
+        i_slint_backend_testing::init_no_event_loop();
+        let ui = MainWindow::new().unwrap();
+        ui.window().set_size(slint::LogicalSize::new(460., 540.));
+        slint::select_bundled_translation("").unwrap();
+        ui.show().unwrap();
+        ui.set_page(Page::Editor);
+        // Lets the `changed dialog-open` handler run and open the dialog popup.
+        i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(16));
+
+        for rtl in [false, true] {
+            ui.global::<Theme>().set_rtl(rtl);
+            let browse = ElementHandle::find_by_accessible_label(&ui, "Browse")
+                .next()
+                .expect("Browse button is visible in the connection editor");
+            // The field caption carries the same label; pick the editable input.
+            let input = ElementHandle::find_by_accessible_label(&ui, "SSH key path (optional)")
+                .find(|element| {
+                    element.accessible_role()
+                        == Some(i_slint_backend_testing::AccessibleRole::TextInput)
+                })
+                .expect("The editable SSH key path is visible");
+            assert!(browse.size().width > 0. && input.size().width > 0.);
+            assert_eq!(
+                browse.absolute_position().x < input.absolute_position().x,
+                rtl
+            );
+        }
+    }
+
+    #[test]
+    fn verified_update_waits_for_the_connection_list_and_can_be_dismissed() {
+        i_slint_backend_testing::init_no_event_loop();
+        let ui = MainWindow::new().unwrap();
+        slint::select_bundled_translation("").unwrap();
+        ui.show().unwrap();
+        let tick = || i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(16));
+        let offer = |ui: &MainWindow| {
+            ElementHandle::find_by_accessible_label(ui, "Open installer")
+                .next()
+                .is_some()
+        };
+        ui.set_update_supported(true);
+        ui.set_update_phase(UpdatePhase::Ready);
+        ui.set_update_pending(true);
+
+        // Not over another dialog.
+        ui.set_page(Page::Editor);
+        tick();
+        assert!(!offer(&ui));
+        // Not over App Lock.
+        ui.set_page(Page::Connections);
+        ui.set_locked(true);
+        tick();
+        assert!(!offer(&ui));
+        ui.set_locked(false);
+        tick();
+        assert!(offer(&ui));
+
+        ElementHandle::find_by_accessible_label(&ui, "Later")
+            .next()
+            .expect("Later is offered")
+            .invoke_accessible_default_action();
+        tick();
+        assert!(!ui.get_update_pending());
+        assert_eq!(ui.get_page(), Page::Connections);
+        assert!(!offer(&ui));
+    }
+
+    #[test]
+    fn language_menu_matches_catalogs_and_switches_at_runtime() {
+        i_slint_backend_testing::init_no_event_loop();
+        let ui = MainWindow::new().unwrap();
+        ui.show().unwrap();
+        assert_eq!(
+            ui.get_language_names().row_count(),
+            i18n::LANGUAGES.len() + 1
+        );
+        for (code, settings, rtl) in [
+            ("ru", "Настройки", false),
+            ("he", "הגדרות", true),
+            ("de", "Einstellungen", false),
+            ("en", "Settings", false),
+        ] {
+            apply_language(&ui, code);
+            assert!(
+                ElementHandle::find_by_accessible_label(&ui, settings)
+                    .next()
+                    .is_some(),
+                "{code} shows {settings}"
+            );
+            assert_eq!(ui.global::<Theme>().get_rtl(), rtl, "{code}");
+            assert_eq!(
+                ui.get_language_index() as usize,
+                i18n::menu_index(code),
+                "{code}"
+            );
+        }
     }
 }

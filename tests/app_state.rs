@@ -1,6 +1,6 @@
 use anyhow::Result;
 use secrecy::SecretString;
-use ssh_snap::{app::AppState, models::SshProfile};
+use shellhop::{app::AppState, models::SshProfile};
 
 fn profile() -> SshProfile {
     SshProfile {
@@ -22,8 +22,7 @@ fn lock_survives_restart_and_preserves_profiles_when_disabled() -> Result<()> {
     let saved = profile();
     let id = saved.id;
     state.add_profile(saved)?;
-    state.storage.setup_encryption(&password)?;
-    state.set_lock_enabled(true)?;
+    state.enable_lock(&password)?;
     drop(state);
 
     let restarted = AppState::new(Some(path.clone()))?;
@@ -65,5 +64,42 @@ fn invalid_settings_cannot_downgrade_a_profile_write() -> Result<()> {
     assert!(state.add_profile(profile()).is_err());
     assert!(state.get_profile_at(1).is_none());
     assert_eq!(std::fs::read(profiles_file)?, original);
+    Ok(())
+}
+
+#[test]
+fn wrong_password_never_reaches_a_concurrent_save() -> Result<()> {
+    let dir = tempfile::tempdir()?;
+    let path = dir.path().to_path_buf();
+    let password = SecretString::new("test-only passphrase".into());
+    let state = AppState::new(Some(path.clone()))?;
+    state.add_profile(profile())?;
+    state.enable_lock(&password)?;
+    drop(state);
+
+    let state = std::sync::Arc::new(AppState::new(Some(path))?);
+    let done = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
+    let writer = {
+        let (state, done) = (state.clone(), done.clone());
+        std::thread::spawn(move || {
+            let mut saved = 0;
+            while !done.load(std::sync::atomic::Ordering::Relaxed) {
+                // While locked, every save must fail. A save that succeeds used a key
+                // from an unverified password.
+                saved += usize::from(state.add_profile(profile()).is_ok());
+            }
+            saved
+        })
+    };
+    let wrong = SecretString::new("incorrect test passphrase".into());
+    for _ in 0..4 {
+        assert!(state.unlock_profiles(&wrong).is_err());
+    }
+    done.store(true, std::sync::atomic::Ordering::Relaxed);
+    assert_eq!(writer.join().unwrap(), 0);
+
+    state.unlock_profiles(&password)?;
+    assert!(state.get_profile_at(0).is_some());
+    assert!(state.get_profile_at(1).is_none());
     Ok(())
 }

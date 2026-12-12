@@ -1,0 +1,122 @@
+name: Release
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          components: clippy, rustfmt
+      - uses: Swatinem/rust-cache@e9d7b9f1e587218970671bac74e5511ed9506e6a # v2
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libpam0g-dev libfontconfig1-dev libxkbcommon-dev
+      - id: version
+        env:
+          REF_NAME: ${{ github.ref_name }}
+          REF_TYPE: ${{ github.ref_type }}
+        run: |
+          version=$(cargo metadata --locked --no-deps --format-version 1 | jq -er '.packages[] | select(.name == "shellhop") | .version')
+          if [ "$REF_TYPE" = tag ] && [ "$REF_NAME" != "v$version" ]; then
+            echo "::error::Tag $REF_NAME does not match Cargo.toml version $version"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Check
+        run: |
+          cargo fmt --all --check
+          cargo clippy --locked --all-targets -- -D warnings
+          cargo test --locked
+      - name: Build Debian package
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          cargo install cargo-deb --version 3.8.0 --locked
+          mkdir -p dist
+          cargo deb --locked -o "dist/shellhop_${VERSION}_amd64.deb"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: shellhop-linux
+          path: dist/*.deb
+          if-no-files-found: error
+          compression-level: 0
+
+  publish:
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: shellhop-linux
+          path: dist
+      - name: Install Minisign
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends minisign
+      - name: Sign and verify release files
+        env:
+          SIGNING_KEY: ${{ secrets.SHELLHOP_SIGNING_KEY }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          if [[ -z "$SIGNING_KEY" ]]; then
+            echo "::error::Set SHELLHOP_SIGNING_KEY before publishing"
+            exit 1
+          fi
+          key=$(mktemp)
+          trap 'rm -f "$key"' EXIT
+          printf '%s\n' "$SIGNING_KEY" > "$key"
+          unset SIGNING_KEY
+
+          public_key=$(sed -n '2p' packaging/release-key.pub)
+          cd dist
+          file="shellhop_${VERSION}_amd64.deb"
+          # The app checks this trusted comment, so a signature cannot be moved to
+          # another version or file name.
+          minisign -Sm "$file" -s "$key" -t "shellhop $VERSION $file"
+          minisign -Vm "$file" -P "$public_key"
+          sha256sum -- "$file" "$file.minisig" > SHA256SUMS
+
+          cat > ../verification.md <<NOTES
+          ## Verify a download
+
+          The Debian package has a detached Minisign signature. Keep the package and
+          its .minisig file in the same directory, then run:
+
+          \`\`\`sh
+          minisign -Vm $file -P $public_key
+          \`\`\`
+
+          SHA256SUMS lists the checksums of the package and its signature.
+          NOTES
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ github.ref_name }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" dist/*
+            gh release edit "$RELEASE_TAG" --notes-file verification.md
+          else
+            gh release create "$RELEASE_TAG" dist/* --verify-tag --title "Shellhop $VERSION" --notes-file verification.md --generate-notes
+          fi

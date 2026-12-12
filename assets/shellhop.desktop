@@ -1,8 +1,8 @@
 [Desktop Entry]
-Name=SSH Snap
+Name=Shellhop
 Comment=Securely manage your SSH connections
-Exec=ssh-snap
-Icon=ssh-snap
+Exec=shellhop
+Icon=shellhop
 Terminal=false
 Type=Application
 Categories=Network;RemoteAccess;

@@ -1,12 +1,35 @@
 // Adapted from Fast Workflows. See icons/LICENSE for the MIT notice.
 import { Theme } from "theme.slint";
 
+// Every icon in the interface, so each meaning uses the same picture on every screen.
 export global Icons {
-    out property <image> brand: @image-url("../assets/icons/ssh-snap-128.png");
+    out property <image> brand: @image-url("../assets/icons/shellhop-128.png");
     out property <image> close: @image-url("icons/close.svg");
     out property <image> search: @image-url("icons/search.svg");
     out property <image> layers: @image-url("icons/layers.svg");
+    out property <image> grid: @image-url("icons/apps.svg");
     out property <image> back: Theme.rtl ? @image-url("icons/arrow-right.svg") : @image-url("icons/arrow-left.svg");
+    out property <image> server: @image-url("icons/program.svg");
+    out property <image> connect: @image-url("icons/launch.svg");
+    out property <image> edit: @image-url("icons/edit.svg");
+    out property <image> add: @image-url("icons/plus.svg");
+    out property <image> save: @image-url("icons/check.svg");
+    out property <image> delete: @image-url("icons/trash.svg");
+    out property <image> settings: @image-url("icons/settings.svg");
+    out property <image> user: @image-url("icons/user.svg");
+    out property <image> port: @image-url("icons/link.svg");
+    out property <image> key: @image-url("icons/key.svg");
+    out property <image> folder: @image-url("icons/folder.svg");
+    out property <image> lock: @image-url("icons/lock.svg");
+    out property <image> warning: @image-url("icons/warning.svg");
+    out property <image> database: @image-url("icons/database.svg");
+    out property <image> github: @image-url("icons/github.svg");
+    out property <image> sun: @image-url("icons/sun.svg");
+    out property <image> moon: @image-url("icons/moon.svg");
+    out property <image> system: @image-url("icons/system.svg");
+    out property <image> language: @image-url("icons/language.svg");
+    out property <image> refresh: @image-url("icons/refresh.svg");
+    out property <image> open: Theme.rtl ? @image-url("icons/open-rtl.svg") : @image-url("icons/open.svg");
 }
 
 export global Tooltip {
@@ -288,6 +311,7 @@ export component TextField inherits Rectangle {
     in property <string> label;
     in property <bool> enabled: true;
     in property <bool> left-to-right;
+    in property <bool> password;
     callback accepted();
     callback edited(string);
     forward-focus: input;
@@ -318,6 +342,7 @@ export component TextField inherits Rectangle {
             height: parent.height;
             text <=> root.text;
             enabled: root.enabled;
+            input-type: root.password ? InputType.password : InputType.text;
             vertical-alignment: center;
             horizontal-alignment: root.left-to-right ? TextHorizontalAlignment.left : Theme.start;
             font-size: Theme.font-body;
@@ -325,6 +350,8 @@ export component TextField inherits Rectangle {
             selection-background-color: Theme.selected;
             selection-foreground-color: Theme.text;
             accessible-label: root.label != "" ? root.label : root.placeholder;
+            // Never expose a password to assistive technology.
+            accessible-value: root.password ? "" : self.text;
             accepted => { root.accepted(); }
             edited => { root.edited(self.text); }
         }
@@ -402,18 +429,32 @@ export component SearchField inherits Rectangle {
 
 export component Field inherits VerticalLayout {
     in property <string> label;
+    in property <image> icon;
     spacing: Theme.space-1;
     alignment: end;
     min-width: 0px;
     vertical-stretch: 0;
 
-    if root.label != "": Text {
-        text: root.label;
-        color: Theme.secondary;
-        font-size: Theme.font-caption;
-        font-weight: 600;
-        horizontal-alignment: Theme.start;
-        overflow: elide;
+    if root.label != "": Rectangle {
+        height: Theme.font-caption + Theme.space-1;
+        property <length> icon-space: root.icon.width > 0 ? 18px : 0px;
+        if root.icon.width > 0: Glyph {
+            source: root.icon;
+            size: 14px;
+            colorize: Theme.accent;
+            x: Theme.rtl ? parent.width - self.width : 0px;
+        }
+        Text {
+            x: Theme.rtl ? 0px : parent.icon-space;
+            width: parent.width - parent.icon-space;
+            text: root.label;
+            color: Theme.secondary;
+            font-size: Theme.font-caption;
+            font-weight: 600;
+            horizontal-alignment: Theme.start;
+            vertical-alignment: center;
+            overflow: elide;
+        }
     }
 
     @children
@@ -739,6 +780,33 @@ export component Toggle inherits Rectangle {
         clicked => {
             focus.focus();
             root.flip();
+        }
+    }
+}
+
+// One style for problems everywhere: in dialogs and under the connection list.
+export component Banner inherits Rectangle {
+    in property <string> text;
+    height: max(40px, content.preferred-height);
+    vertical-stretch: 0;
+    border-radius: Theme.radius-md;
+    background: Theme.danger-tint;
+    accessible-role: AccessibleRole.text;
+    accessible-label: root.text;
+
+    content := Row {
+        padding-left: Theme.space-3;
+        padding-right: Theme.space-3;
+        padding-top: Theme.space-2;
+        padding-bottom: Theme.space-2;
+        Glyph { source: Icons.warning; colorize: Theme.danger; }
+        Text {
+            horizontal-stretch: 1;
+            text: root.text;
+            color: Theme.danger;
+            horizontal-alignment: Theme.start;
+            vertical-alignment: center;
+            wrap: word-wrap;
         }
     }
 }

@@ -106,11 +106,31 @@ impl AppState {
         Ok(())
     }
 
+    /// Turns App Lock on with a key from `password`. The key is installed, used and, on
+    /// failure, removed while holding the data lock, so no other writer sees a half state.
+    pub fn enable_lock(&self, password: &secrecy::SecretString) -> Result<()> {
+        let key = self.storage.derive_key(password)?;
+        let mut data = self
+            .data
+            .write()
+            .map_err(|_| anyhow::anyhow!("Lock poisoned"))?;
+        self.storage.install_key(key)?;
+        let result = self.apply_lock(&mut data, true);
+        if result.is_err() && !data.settings.lock_enabled {
+            self.storage.clear_encryption_key()?;
+        }
+        result
+    }
+
     pub fn set_lock_enabled(&self, enabled: bool) -> Result<()> {
         let mut data = self
             .data
             .write()
             .map_err(|_| anyhow::anyhow!("Lock poisoned"))?;
+        self.apply_lock(&mut data, enabled)
+    }
+
+    fn apply_lock(&self, data: &mut AppData, enabled: bool) -> Result<()> {
         let mut settings = data.settings.clone();
         settings.lock_enabled = enabled;
 
@@ -139,21 +159,24 @@ impl AppState {
         Ok(())
     }
 
+    /// Unlocks saved profiles. A wrong key is rejected before it is installed, so a
+    /// concurrent save can never encrypt profiles with it.
     pub fn unlock_profiles(&self, password: &secrecy::SecretString) -> Result<()> {
-        self.storage.setup_encryption(password)?;
+        let key = self.storage.derive_key(password)?;
         let mut data = self
             .data
             .write()
             .map_err(|_| anyhow::anyhow!("Lock poisoned"))?;
-        let profiles = match self.storage.load_profiles() {
-            Ok(profiles) => profiles,
-            Err(error) => {
-                self.storage.clear_encryption_key()?;
-                return Err(error.into());
-            }
-        };
-        self.storage.write_profiles(&profiles, true)?;
-        self.storage.save_settings(&data.settings)?;
+        let profiles = self.storage.read_profiles(Some(&key))?;
+        self.storage.install_key(key)?;
+        let saved = self
+            .storage
+            .write_profiles(&profiles, true)
+            .and_then(|()| self.storage.save_settings(&data.settings));
+        if let Err(error) = saved {
+            self.storage.clear_encryption_key()?;
+            return Err(error.into());
+        }
         data.profiles = profiles;
         Ok(())
     }

@@ -13,6 +13,9 @@ use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 use std::sync::RwLock;
 use thiserror::Error;
+use zeroize::Zeroize;
+
+pub(crate) type ProfileKey = Secret<[u8; 32]>;
 
 #[derive(Error, Debug)]
 pub enum StorageError {
@@ -40,11 +43,20 @@ pub struct Storage {
 
 impl Storage {
     pub fn new(custom_path: Option<PathBuf>) -> Result<Self, StorageError> {
-        let config_dir = custom_path.unwrap_or_else(|| {
-            directories::ProjectDirs::from("com", "sudopydev", "ssh-snap")
-                .map(|p| p.config_dir().to_path_buf())
-                .unwrap_or_else(|| PathBuf::from(".config/ssh-snap"))
-        });
+        let config_dir = match custom_path {
+            Some(path) => path,
+            None => {
+                let folder = |name| {
+                    directories::ProjectDirs::from("com", "sudopydev", name)
+                        .map(|p| p.config_dir().to_path_buf())
+                };
+                let config_dir = folder("shellhop").unwrap_or_else(|| ".config/shellhop".into());
+                if let Some(legacy) = folder("ssh-snap") {
+                    move_legacy_folder(&legacy, &config_dir)?;
+                }
+                config_dir
+            }
+        };
 
         let mut builder = fs::DirBuilder::new();
         builder.recursive(true);
@@ -61,7 +73,7 @@ impl Storage {
             .truncate(false)
             .open(config_dir.join(".instance.lock"))?;
         instance.try_lock().map_err(|error| StorageError::Security(format!(
-            "Could not lock the configuration folder. Check whether SSH Snap is already running: {error}"
+            "Could not lock the configuration folder. Check whether Shellhop is already running: {error}"
         )))?;
 
         Ok(Self {
@@ -70,7 +82,37 @@ impl Storage {
             _instance: instance,
         })
     }
+}
 
+/// Moves profiles and settings saved under the app's old name (SSH Snap) to `target`, once.
+/// The old folder's instance lock is held during the move, so a running SSH Snap is never
+/// moved out from under itself.
+pub fn move_legacy_folder(legacy: &Path, target: &Path) -> Result<(), StorageError> {
+    if target.exists() || !legacy.is_dir() {
+        return Ok(());
+    }
+    let lock = OpenOptions::new()
+        .create(true)
+        .write(true)
+        .truncate(false)
+        .open(legacy.join(".instance.lock"))?;
+    lock.try_lock().map_err(|error| {
+        StorageError::Security(format!(
+            "Close SSH Snap so Shellhop can move its saved connections: {error}"
+        ))
+    })?;
+    if let Some(parent) = target.parent() {
+        fs::create_dir_all(parent)?;
+    }
+    match fs::rename(legacy, target) {
+        Ok(()) => Ok(()),
+        // Another Shellhop window finished the move first.
+        Err(_) if target.is_dir() => Ok(()),
+        Err(error) => Err(error.into()),
+    }
+}
+
+impl Storage {
     fn get_salt(&self) -> Result<SaltString, StorageError> {
         let salt_path = self.config_dir.join(".salt");
         match fs::read_to_string(&salt_path) {
@@ -94,23 +136,28 @@ impl Storage {
         }
     }
 
-    pub fn setup_encryption(&self, password: &SecretString) -> Result<(), StorageError> {
+    /// Derives the profile key without installing it. Argon2 is slow, so callers run this
+    /// before taking any lock, then check the key and install it in one locked step.
+    pub(crate) fn derive_key(&self, password: &SecretString) -> Result<ProfileKey, StorageError> {
         let salt = self.get_salt()?;
-        let argon2 = Argon2::default();
         let mut key_bytes = [0u8; 32];
-        argon2
+        Argon2::default()
             .hash_password_into(
                 password.expose_secret().as_bytes(),
                 salt.as_str().as_bytes(),
                 &mut key_bytes,
             )
             .map_err(|e| StorageError::Security(format!("KDF error: {}", e)))?;
+        let key = Secret::new(key_bytes);
+        key_bytes.zeroize();
+        Ok(key)
+    }
 
-        let mut k_lock = self
+    pub(crate) fn install_key(&self, key: ProfileKey) -> Result<(), StorageError> {
+        *self
             .encryption_key
             .write()
-            .map_err(|_| StorageError::Poisoned)?;
-        *k_lock = Some(Secret::new(key_bytes));
+            .map_err(|_| StorageError::Poisoned)? = Some(key);
         Ok(())
     }
 
@@ -182,6 +229,19 @@ impl Storage {
     }
 
     pub fn load_profiles(&self) -> Result<Vec<SshProfile>, StorageError> {
+        let key = self
+            .encryption_key
+            .read()
+            .map_err(|_| StorageError::Poisoned)?;
+        self.read_profiles(key.as_ref())
+    }
+
+    /// Reads profiles with `key` instead of the installed key, so a candidate key can be
+    /// checked before any writer can use it.
+    pub(crate) fn read_profiles(
+        &self,
+        key: Option<&ProfileKey>,
+    ) -> Result<Vec<SshProfile>, StorageError> {
         let path = self.config_dir.join("profiles.json");
         let data = match fs::read(&path) {
             Ok(data) => data,
@@ -194,12 +254,7 @@ impl Storage {
             return Ok(p);
         }
 
-        // Attempt decryption
-        let key_opt = self
-            .encryption_key
-            .read()
-            .map_err(|_| StorageError::Poisoned)?;
-        if let Some(key) = key_opt.as_ref() {
+        if let Some(key) = key {
             if data.len() < 12 {
                 return Err(StorageError::Decryption(
                     "Encrypted data too short".to_string(),
